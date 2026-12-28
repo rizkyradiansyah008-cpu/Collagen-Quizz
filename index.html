@@ -127,4 +127,573 @@
           </div>
         </div>
 
-        <button id="btn-join-player" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-bold text-base shadow-lg shadow-emerald-600/30 transition
+        <button id="btn-join-player" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-bold text-base shadow-lg shadow-emerald-600/30 transition cursor-pointer">
+          🚀 Gabung Kuis
+        </button>
+      </div>
+      <p id="home-error" class="text-rose-400 text-sm font-semibold mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- HOST LOBBY -->
+  <div id="view-host-lobby" class="hidden flex-1 flex flex-col p-6 max-w-6xl w-full mx-auto">
+    <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-3xl p-6 mb-6">
+      <div>
+        <p class="text-slate-400 text-sm font-semibold">PIN Ruangan Kuis</p>
+        <div id="host-pin-display" class="text-6xl font-extrabold tracking-widest text-indigo-400">------</div>
+        <p class="text-slate-400 text-sm mt-2">Buka di HP: <span id="host-url-display" class="text-white font-semibold underline"></span></p>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="bg-white p-3 rounded-2xl" id="qrcode-box"></div>
+        <div class="flex flex-col gap-3">
+          <div class="bg-slate-800 px-5 py-3 rounded-2xl text-center">
+            <div class="text-3xl font-extrabold text-emerald-400" id="lobby-player-count">0</div>
+            <div class="text-xs text-slate-400 uppercase font-bold">Peserta Masuk</div>
+          </div>
+          <button id="btn-lobby-start" class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-lg shadow-lg transition cursor-pointer">
+            Mulai Kuis ▶
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 bg-slate-900/60 border border-slate-800 rounded-3xl p-6">
+      <h2 class="text-lg font-bold text-slate-300 mb-4">Daftar Peserta</h2>
+      <div id="lobby-players-list" class="flex flex-wrap gap-3">
+        <p class="text-slate-500">Menunggu peserta bergabung...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOST QUESTION & LEADERBOARD -->
+  <div id="view-host-game" class="hidden flex-1 flex flex-col p-6 max-w-6xl w-full mx-auto">
+    <div class="flex items-center justify-between mb-4">
+      <span id="host-q-progress" class="px-4 py-1.5 rounded-full bg-slate-800 font-bold text-sm">Soal 1 / 10</span>
+      <div id="host-timer" class="w-16 h-16 rounded-full bg-indigo-600 flex items-center justify-center text-3xl font-extrabold shadow-lg">20</div>
+      <span id="host-answer-count" class="px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-sm">0 Menjawab</span>
+    </div>
+
+    <div id="host-q-panel" class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center mb-6">
+      <h2 id="host-q-text" class="text-3xl md:text-4xl font-extrabold leading-snug">...</h2>
+    </div>
+
+    <div id="host-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+
+    <div id="host-leaderboard-panel" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 mb-6">
+      <h3 class="text-2xl font-extrabold text-center mb-4 text-amber-400">🏆 Papan Peringkat Sementara</h3>
+      <div id="host-leaderboard-list" class="space-y-2 max-w-2xl mx-auto"></div>
+    </div>
+
+    <div class="flex justify-end gap-3 mt-auto">
+      <button id="btn-host-reveal" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition cursor-pointer">
+        Tampilkan Jawaban
+      </button>
+      <button id="btn-host-next" class="hidden px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-extrabold transition cursor-pointer">
+        Lanjut ➡
+      </button>
+    </div>
+  </div>
+
+  <!-- HOST PODIUM -->
+  <div id="view-host-podium" class="hidden flex-1 flex flex-col p-6 max-w-5xl w-full mx-auto items-center justify-center text-center">
+    <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 text-amber-300 text-sm font-bold mb-2">
+      🎉 Hasil Akhir Collagen Quizz 🎉
+    </div>
+    <h1 class="text-4xl md:text-5xl font-extrabold mb-10 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">
+      🏆 Podium Juara Laboratorium
+    </h1>
+
+    <div id="podium-stage" class="flex items-end justify-center gap-4 md:gap-6 w-full max-w-3xl mb-10 min-h-[360px]"></div>
+
+    <div id="podium-runners-up" class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl p-5 hidden">
+      <h3 class="text-sm font-bold text-slate-400 uppercase mb-3">Peringkat Selanjutnya</h3>
+      <div id="podium-runners-list" class="space-y-2"></div>
+    </div>
+
+    <button onclick="location.reload()" class="mt-8 px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-extrabold transition cursor-pointer">
+      🔄 Buat Ruangan Baru
+    </button>
+  </div>
+
+  <!-- PLAYER VIEW -->
+  <div id="view-player" class="hidden flex-1 flex flex-col p-4 max-w-xl w-full mx-auto">
+    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 mb-4">
+      <div class="flex items-center gap-2 font-bold text-indigo-300">
+        <div id="player-avatar-badge" class="w-10 h-10 flex items-center justify-center"></div>
+        <span id="player-name-badge">Peserta</span>
+      </div>
+      <div class="font-extrabold text-amber-400" id="player-score-badge">0 poin</div>
+    </div>
+
+    <div id="player-waiting" class="flex-1 flex flex-col items-center justify-center text-center bg-slate-900 border border-slate-800 rounded-3xl p-8">
+      <div id="player-waiting-avatar" class="w-28 h-28 mb-4 avatar-float flex items-center justify-center"></div>
+      <h2 class="text-2xl font-extrabold mb-2">Kamu sudah masuk!</h2>
+      <p class="text-slate-400">Lihat layar utama dan bersiap untuk soal berikutnya.</p>
+    </div>
+
+    <div id="player-options" class="hidden flex-1 grid grid-cols-1 gap-4 my-2">
+      <button data-choice="0" class="player-opt-btn btn-opt rounded-3xl bg-rose-600 hover:bg-rose-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
+        <span class="bg-black/20 px-4 py-2 rounded-xl">▲</span> <span id="p-opt-0" class="text-left text-lg">A</span>
+      </button>
+      <button data-choice="1" class="player-opt-btn btn-opt rounded-3xl bg-blue-600 hover:bg-blue-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
+        <span class="bg-black/20 px-4 py-2 rounded-xl">◆</span> <span id="p-opt-1" class="text-left text-lg">B</span>
+      </button>
+      <button data-choice="2" class="player-opt-btn btn-opt rounded-3xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
+        <span class="bg-black/15 px-4 py-2 rounded-xl">●</span> <span id="p-opt-2" class="text-left text-lg">C</span>
+      </button>
+      <button data-choice="3" class="player-opt-btn btn-opt rounded-3xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
+        <span class="bg-black/20 px-4 py-2 rounded-xl">■</span> <span id="p-opt-3" class="text-left text-lg">D</span>
+      </button>
+    </div>
+
+    <div id="player-feedback" class="hidden flex-1 flex flex-col items-center justify-center text-center rounded-3xl p-8">
+      <div id="pf-icon" class="text-6xl mb-4">✅</div>
+      <h2 id="pf-title" class="text-3xl font-extrabold mb-2">Benar!</h2>
+      <p id="pf-sub" class="text-lg opacity-90">+850 poin</p>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyADKu3brzo9wK6fb4esyvJvAGgwZf5U6Pw",
+      authDomain: "collagen-quizz.firebaseapp.com",
+      projectId: "collagen-quizz",
+      storageBucket: "collagen-quizz.firebasestorage.app",
+      messagingSenderId: "156830199112",
+      appId: "1:156830199112:web:86f8f1fa7886c44ea0577d"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // 8 Soal Umum Kolagen + 2 Soal Teknis Ringan
+    const QUESTIONS = [
+      { q: "Kolagen merupakan salah satu jenis makromolekul biologis yang paling banyak ditemukan di tubuh manusia. Termasuk golongan apakah kolagen?", opts: ["Karbohidrat", "Protein struktural", "Lemak (Lipid)", "Vitamin"], a: 1 },
+      { q: "Apa fungsi utama kolagen pada kulit manusia?", opts: ["Menghasilkan pigmen melanin", "Menjaga kekenyalan dan elastisitas kulit", "Menyimpan cadangan energi", "Mengangkut oksigen dalam darah"], a: 1 },
+      { q: "Jenis kolagen manakah yang paling banyak (sekitar 90%) ditemukan di kulit, tulang, dan tendon manusia?", opts: ["Tipe I", "Tipe II", "Tipe IV", "Tipe X"], a: 0 },
+      { q: "Kolagen Tipe II umumnya banyak ditemukan dan berperan penting dalam menjaga kesehatan...", opts: ["Rambut dan kuku", "Sendi dan tulang rawan", "Pembuluh darah", "Enzim pencernaan"], a: 1 },
+      { q: "Berikut ini yang BUKAN merupakan sumber alami kolagen yang umum dimanfaatkan adalah...", opts: ["Kulit dan sisik ikan (Marine)", "Tulang sapi (Bovine)", "Tulang rawan ayam (Porcine/Poultry)", "Buah jeruk dan sayuran hijau"], a: 3 },
+      { q: "Vitamin apa yang sangat dibutuhkan tubuh sebagai kofaktor dalam proses pembentukan (sintesis) kolagen alami?", opts: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], a: 1 },
+      { q: "Mengapa produksi kolagen alami dalam tubuh manusia semakin menurun seiring bertambahnya usia?", opts: ["Karena sel fibroblas melambat", "Karena kelebihan air minum", "Karena tubuh berhenti makan protein", "Karena suhu tubuh meningkat"], a: 0 },
+      { q: "Mengapa suplemen minuman kolagen sering menggunakan bentuk 'Hydrolyzed Collagen' atau peptida?", opts: ["Agar warnanya lebih terang", "Agar ukurannya lebih kecil sehingga mudah diserap tubuh", "Agar rasanya lebih manis", "Agar tidak perlu disimpan di tempat kering"], a: 1 },
+      { q: "[Sekilas Teknis] Asam amino khas apa yang menjadi penanda utama (biomarker) untuk mengukur kadar kolagen pada metode AOAC 990.26?", opts: ["Triptofan", "Hidroksiprolin", "Sistein", "Metionin"], a: 1 },
+      { q: "[Sekilas Teknis] Pada panjang gelombang berapakah hasil reaksi warna analisa kolagen (AOAC 990.26) dibaca dengan UV-Vis?", opts: ["450 nm", "520 nm", "558 nm", "620 nm"], a: 2 }
+    ];
+
+    const OPT_COLORS = ["bg-rose-600", "bg-blue-600", "bg-amber-500 text-slate-950", "bg-emerald-600"];
+    const OPT_SHAPES = ["▲", "◆", "●", "■"];
+
+    let roomPin = null;
+    let playerId = null;
+    let playerName = null;
+    let avatarCfg = { skin: "#fde2c4", outfit: "white", head: "goggles", item: "flask" };
+    let currentPlayers = [];
+    let currentQIndex = 0;
+    let timerInterval = null;
+    let timeLeft = 20;
+    let questionStartTime = 0;
+    let hasAnsweredCurrent = false;
+    let showingLeaderboard = false;
+
+    // SVG Character Renderer
+    function renderAvatarSVG(cfg, size = 64) {
+      const c = cfg || { skin: "#fde2c4", outfit: "white", head: "goggles", item: "flask" };
+      const outfitColors = {
+        white: { main: "#f8fafc", collar: "#3b82f6", pocket: "#cbd5e1" },
+        blue: { main: "#38bdf8", collar: "#0369a1", pocket: "#0284c7" },
+        indigo: { main: "#6366f1", collar: "#312e81", pocket: "#4338ca" },
+        yellow: { main: "#facc15", collar: "#a16207", pocket: "#ca8a04" }
+      };
+      const oc = outfitColors[c.outfit] || outfitColors.white;
+
+      let headGear = "";
+      if (c.head === "goggles") {
+        headGear = `<rect x="20" y="25" width="24" height="8" rx="3" fill="rgba(56,189,248,0.45)" stroke="#0ea5e9" stroke-width="2"/><line x1="20" y1="29" x2="14" y2="29" stroke="#0ea5e9" stroke-width="2"/><line x1="44" y1="29" x2="50" y2="29" stroke="#0ea5e9" stroke-width="2"/>`;
+      } else if (c.head === "glasses") {
+        headGear = `<circle cx="26" cy="29" r="5" fill="none" stroke="#1e293b" stroke-width="2"/><circle cx="38" cy="29" r="5" fill="none" stroke="#1e293b" stroke-width="2"/><line x1="31" y1="29" x2="33" y2="29" stroke="#1e293b" stroke-width="2"/>`;
+      } else if (c.head === "mask") {
+        headGear = `<path d="M21 34 Q32 37 43 34 L42 42 Q32 45 22 42 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>`;
+      }
+
+      let itemSVG = "";
+      if (c.item === "flask") {
+        itemSVG = `<path d="M51 39 L53 39 L53 44 L59 54 L45 54 L51 44 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/><path d="M47 50 L57 50 L58 53.5 L46 53.5 Z" fill="#34d399"/>`;
+      } else if (c.item === "tube") {
+        itemSVG = `<rect x="50" y="38" width="6" height="17" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/><rect x="51" y="46" width="4" height="8" rx="2" fill="#38bdf8"/>`;
+      } else if (c.item === "atom") {
+        itemSVG = `<circle cx="52" cy="46" r="2.2" fill="#a855f7"/><ellipse cx="52" cy="46" rx="8" ry="3.2" fill="none" stroke="#c084fc" stroke-width="1.2"/><ellipse cx="52" cy="46" rx="8" ry="3.2" transform="rotate(60 52 46)" fill="none" stroke="#c084fc" stroke-width="1.2"/>`;
+      } else if (c.item === "dna") {
+        itemSVG = `<path d="M48 38 C56 42, 48 48, 56 54" fill="none" stroke="#f472b6" stroke-width="2"/><path d="M56 38 C48 42, 56 48, 48 54" fill="none" stroke="#38bdf8" stroke-width="2"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 64 64" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+          <!-- Body / Lab Coat -->
+          <path d="M14 60 C14 45, 22 42, 32 42 C42 42, 50 45, 50 60 Z" fill="${oc.main}" stroke="#334155" stroke-width="1.5"/>
+          <path d="M26 42 L32 51 L38 42" fill="${oc.collar}"/>
+          <rect x="20" y="51" width="6" height="6" rx="1" fill="${oc.pocket}"/>
+          <!-- Head -->
+          <circle cx="32" cy="29" r="14" fill="${c.skin}" stroke="#334155" stroke-width="1.5"/>
+          <!-- Hair -->
+          <path d="M18 26 C18 14, 46 14, 46 26 C42 20, 22 20, 18 26 Z" fill="#1e293b"/>
+          <!-- Eyes -->
+          <circle cx="26.5" cy="29" r="1.8" fill="#0f172a"/>
+          <circle cx="37.5" cy="29" r="1.8" fill="#0f172a"/>
+          <!-- Smile -->
+          <path d="M28 36 Q32 39 36 36" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+          ${headGear}
+          ${itemSVG}
+        </svg>
+      `;
+    }
+
+    function updatePreview() {
+      document.getElementById("avatar-preview-box").innerHTML = renderAvatarSVG(avatarCfg, 68);
+    }
+
+    function bindPicker(id, key) {
+      const container = document.getElementById(id);
+      container.querySelectorAll(".opt-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          container.querySelectorAll(".opt-pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          avatarCfg[key] = btn.dataset.val;
+          updatePreview();
+        });
+      });
+    }
+
+    bindPicker("pick-skin", "skin");
+    bindPicker("pick-outfit", "outfit");
+    bindPicker("pick-head", "head");
+    bindPicker("pick-item", "item");
+    updatePreview();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("pin")) {
+      document.getElementById("input-pin").value = params.get("pin").toUpperCase();
+    }
+
+    function showView(id) {
+      ["view-home", "view-host-lobby", "view-host-game", "view-host-podium", "view-player"].forEach(v => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+    }
+
+    function showError(msg) {
+      const err = document.getElementById("home-error");
+      err.textContent = msg;
+      err.classList.remove("hidden");
+    }
+
+    async function startAsHost() {
+      try {
+        roomPin = Math.floor(100000 + Math.random() * 900000).toString();
+        await db.collection("rooms").doc(roomPin).set({
+          status: "lobby",
+          qIndex: 0,
+          qStart: Date.now()
+        });
+
+        document.getElementById("host-pin-display").textContent = roomPin;
+        const joinUrl = window.location.origin + window.location.pathname + "?pin=" + roomPin;
+        document.getElementById("host-url-display").textContent = joinUrl;
+
+        const qrBox = document.getElementById("qrcode-box");
+        qrBox.innerHTML = "";
+        new QRCode(qrBox, { text: joinUrl, width: 150, height: 150 });
+
+        showView("view-host-lobby");
+
+        db.collection("rooms").doc(roomPin).collection("players").onSnapshot((snap) => {
+          currentPlayers = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          document.getElementById("lobby-player-count").textContent = currentPlayers.length;
+          const list = document.getElementById("lobby-players-list");
+          list.innerHTML = currentPlayers.length
+            ? currentPlayers.map(p => `
+              <div class="px-4 py-2 rounded-2xl bg-slate-800 border border-slate-700 font-bold text-indigo-200 flex items-center gap-2 avatar-float">
+                ${renderAvatarSVG(p.avatarCfg, 40)}
+                <span>${p.name}</span>
+              </div>
+            `).join("")
+            : `<p class="text-slate-500">Menunggu peserta bergabung...</p>`;
+          updateLeaderboard(currentPlayers);
+        });
+      } catch (e) {
+        showError("Gagal terhubung ke Firebase: " + e.message);
+      }
+    }
+
+    async function hostStartQuestion(idx) {
+      currentQIndex = idx;
+      showingLeaderboard = false;
+      const q = QUESTIONS[idx];
+      document.getElementById("host-q-progress").textContent = `Soal ${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("host-q-text").textContent = q.q;
+      document.getElementById("host-q-panel").classList.remove("hidden");
+      document.getElementById("host-options-grid").classList.remove("hidden");
+      document.getElementById("host-leaderboard-panel").classList.add("hidden");
+      document.getElementById("btn-host-reveal").classList.remove("hidden");
+      document.getElementById("btn-host-next").classList.add("hidden");
+
+      const grid = document.getElementById("host-options-grid");
+      grid.innerHTML = q.opts.map((opt, i) => `
+        <div id="h-opt-${i}" class="rounded-2xl ${OPT_COLORS[i]} p-6 font-bold text-xl flex items-center gap-4 shadow-lg">
+          <span class="bg-black/20 px-3 py-1 rounded-lg">${OPT_SHAPES[i]}</span>
+          <span>${opt}</span>
+          <span id="h-cnt-${i}" class="ml-auto text-sm bg-black/25 px-3 py-1 rounded-full hidden">0</span>
+        </div>
+      `).join("");
+
+      showView("view-host-game");
+      await db.collection("rooms").doc(roomPin).update({
+        status: "question",
+        qIndex: idx,
+        qStart: Date.now()
+      });
+
+      db.collection("rooms").doc(roomPin).collection("answers_q" + idx).onSnapshot((snap) => {
+        document.getElementById("host-answer-count").textContent = `${snap.size} Menjawab`;
+        const counts = [0, 0, 0, 0];
+        snap.docs.forEach(d => counts[d.data().choice]++);
+        counts.forEach((c, i) => {
+          const el = document.getElementById("h-cnt-" + i);
+          if (el) el.textContent = c;
+        });
+      });
+
+      clearInterval(timerInterval);
+      timeLeft = 20;
+      document.getElementById("host-timer").textContent = timeLeft;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("host-timer").textContent = Math.max(0, timeLeft);
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          hostRevealAnswer();
+        }
+      }, 1000);
+    }
+
+    async function hostRevealAnswer() {
+      clearInterval(timerInterval);
+      const q = QUESTIONS[currentQIndex];
+      await db.collection("rooms").doc(roomPin).update({ status: "reveal" });
+
+      q.opts.forEach((_, i) => {
+        const el = document.getElementById("h-opt-" + i);
+        const cnt = document.getElementById("h-cnt-" + i);
+        if (cnt) cnt.classList.remove("hidden");
+        if (i !== q.a && el) el.classList.add("opacity-30");
+        if (i === q.a && el) el.classList.add("ring-4", "ring-white");
+      });
+
+      document.getElementById("btn-host-reveal").classList.add("hidden");
+      document.getElementById("btn-host-next").classList.remove("hidden");
+      document.getElementById("btn-host-next").textContent =
+        currentQIndex + 1 >= QUESTIONS.length ? "Lihat Podium Juara 🏆" : "Lihat Peringkat 🏆";
+    }
+
+    async function hostNextStep() {
+      if (currentQIndex + 1 >= QUESTIONS.length) {
+        showPodium();
+        return;
+      }
+
+      if (!showingLeaderboard) {
+        showingLeaderboard = true;
+        document.getElementById("host-q-panel").classList.add("hidden");
+        document.getElementById("host-options-grid").classList.add("hidden");
+        document.getElementById("host-leaderboard-panel").classList.remove("hidden");
+        await db.collection("rooms").doc(roomPin).update({ status: "leaderboard" });
+        document.getElementById("btn-host-next").textContent = "Soal Berikutnya ➡";
+      } else {
+        hostStartQuestion(currentQIndex + 1);
+      }
+    }
+
+    async function showPodium() {
+      await db.collection("rooms").doc(roomPin).update({ status: "podium" });
+      showView("view-host-podium");
+
+      const sorted = [...currentPlayers].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const p1 = sorted[0] || null;
+      const p2 = sorted[1] || null;
+      const p3 = sorted[2] || null;
+
+      document.getElementById("podium-stage").innerHTML = `
+        <div class="podium-animate-2 flex flex-col items-center w-1/3">
+          ${p2 ? `
+            <div class="mb-1">${renderAvatarSVG(p2.avatarCfg, 72)}</div>
+            <div class="font-extrabold text-lg truncate max-w-full">${p2.name}</div>
+            <div class="text-sm font-bold text-slate-300 mb-2">${p2.score || 0} poin</div>
+          ` : `<div class="text-slate-600 mb-4">-</div>`}
+          <div class="w-full h-44 rounded-t-3xl bg-gradient-to-b from-slate-300 to-slate-500 text-slate-950 flex flex-col items-center justify-center shadow-2xl">
+            <span class="text-5xl font-extrabold">2</span>
+            <span class="text-xs font-bold uppercase tracking-wider mt-1">Silver</span>
+          </div>
+        </div>
+
+        <div class="podium-animate-1 flex flex-col items-center w-1/3">
+          ${p1 ? `
+            <div class="winner-float flex flex-col items-center mb-1">
+              <span class="text-3xl -mb-2">👑</span>
+              ${renderAvatarSVG(p1.avatarCfg, 88)}
+            </div>
+            <div class="font-extrabold text-2xl text-amber-300 truncate max-w-full">${p1.name}</div>
+            <div class="text-base font-bold text-amber-200 mb-2">${p1.score || 0} poin</div>
+          ` : `<div class="text-slate-600 mb-4">-</div>`}
+          <div class="w-full h-64 rounded-t-3xl bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-600 text-slate-950 flex flex-col items-center justify-center shadow-2xl ring-4 ring-amber-200/60">
+            <span class="text-6xl font-extrabold">1</span>
+            <span class="text-xs font-bold uppercase tracking-wider mt-1">Champion</span>
+          </div>
+        </div>
+
+        <div class="podium-animate-3 flex flex-col items-center w-1/3">
+          ${p3 ? `
+            <div class="mb-1">${renderAvatarSVG(p3.avatarCfg, 68)}</div>
+            <div class="font-extrabold text-lg truncate max-w-full">${p3.name}</div>
+            <div class="text-sm font-bold text-amber-300/80 mb-2">${p3.score || 0} poin</div>
+          ` : `<div class="text-slate-600 mb-4">-</div>`}
+          <div class="w-full h-32 rounded-t-3xl bg-gradient-to-b from-orange-400 to-amber-800 text-slate-950 flex flex-col items-center justify-center shadow-2xl">
+            <span class="text-4xl font-extrabold">3</span>
+            <span class="text-xs font-bold uppercase tracking-wider mt-1">Bronze</span>
+          </div>
+        </div>
+      `;
+
+      const runners = sorted.slice(3, 10);
+      if (runners.length > 0) {
+        document.getElementById("podium-runners-up").classList.remove("hidden");
+        document.getElementById("podium-runners-list").innerHTML = runners.map((p, i) => `
+          <div class="flex items-center justify-between px-4 py-2 rounded-2xl bg-slate-800/80">
+            <div class="flex items-center gap-3">
+              <span class="font-extrabold text-slate-400 w-7">#${i + 4}</span>
+              ${renderAvatarSVG(p.avatarCfg, 36)}
+              <span class="font-bold">${p.name}</span>
+            </div>
+            <span class="font-extrabold text-amber-400">${p.score || 0} poin</span>
+          </div>
+        `).join("");
+      }
+
+      setTimeout(() => confetti({ particleCount: 90, spread: 70, origin: { x: 0.25, y: 0.6 } }), 700);
+      setTimeout(() => confetti({ particleCount: 90, spread: 70, origin: { x: 0.75, y: 0.6 } }), 1200);
+      setTimeout(() => confetti({ particleCount: 160, spread: 100, origin: { x: 0.5, y: 0.5 } }), 1700);
+    }
+
+    function updateLeaderboard(players) {
+      const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 10);
+      document.getElementById("host-leaderboard-list").innerHTML = sorted.map((p, i) => `
+        <div class="flex items-center justify-between px-5 py-2.5 rounded-2xl ${i === 0 ? "bg-amber-500/20 border border-amber-400" : "bg-slate-800"}">
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-xl w-8">#${i + 1}</span>
+            ${renderAvatarSVG(p.avatarCfg, 40)}
+            <span class="font-bold text-lg">${p.name}</span>
+          </div>
+          <span class="font-extrabold text-amber-400">${p.score || 0}</span>
+        </div>
+      `).join("");
+    }
+
+    async function joinAsPlayer() {
+      const pin = document.getElementById("input-pin").value.trim();
+      const name = document.getElementById("input-name").value.trim();
+      if (pin.length !== 6 || !name) {
+        showError("Masukkan PIN 6 digit dan nama panggilanmu.");
+        return;
+      }
+
+      try {
+        const snap = await db.collection("rooms").doc(pin).get();
+        if (!snap.exists) {
+          showError("Ruangan dengan PIN tersebut tidak ditemukan.");
+          return;
+        }
+
+        roomPin = pin;
+        playerName = name;
+        playerId = "p_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+
+        await db.collection("rooms").doc(roomPin).collection("players").doc(playerId).set({
+          name: playerName,
+          avatarCfg: Object.assign({}, avatarCfg),
+          score: 0
+        });
+
+        document.getElementById("player-name-badge").textContent = playerName;
+        document.getElementById("player-avatar-badge").innerHTML = renderAvatarSVG(avatarCfg, 36);
+        document.getElementById("player-waiting-avatar").innerHTML = renderAvatarSVG(avatarCfg, 100);
+        showView("view-player");
+
+        db.collection("rooms").doc(roomPin).collection("players").doc(playerId).onSnapshot((ps) => {
+          if (ps.exists) {
+            document.getElementById("player-score-badge").textContent = (ps.data().score || 0) + " poin";
+          }
+        });
+
+        db.collection("rooms").doc(roomPin).onSnapshot((rs) => {
+          const data = rs.data();
+          if (!data) return;
+          currentQIndex = data.qIndex;
+          if (data.status === "question") {
+            hasAnsweredCurrent = false;
+            questionStartTime = Date.now();
+            const q = QUESTIONS[currentQIndex];
+            q.opts.forEach((opt, i) => document.getElementById("p-opt-" + i).textContent = opt);
+            document.getElementById("player-waiting").classList.add("hidden");
+            document.getElementById("player-feedback").classList.add("hidden");
+            document.getElementById("player-options").classList.remove("hidden");
+          } else {
+            if (!hasAnsweredCurrent) {
+              document.getElementById("player-options").classList.add("hidden");
+              document.getElementById("player-waiting").classList.remove("hidden");
+              document.getElementById("player-feedback").classList.add("hidden");
+            }
+          }
+        });
+      } catch (e) {
+        showError("Gagal bergabung: " + e.message);
+      }
+    }
+
+    async function submitAnswer(choice) {
+      if (hasAnsweredCurrent) return;
+      hasAnsweredCurrent = true;
+
+      const elapsed = (Date.now() - questionStartTime) / 1000;
+      const isCorrect = choice === QUESTIONS[currentQIndex].a;
+      const points = isCorrect ? Math.max(500, Math.round(1000 - elapsed * 25)) : 0;
+
+      await db.collection("rooms").doc(roomPin).collection("answers_q" + currentQIndex).doc(playerId).set({
+        choice: choice,
+        isCorrect: isCorrect,
+        points: points
+      });
+
+      if (points > 0) {
+        await db.collection("rooms").doc(roomPin).collection("players").doc(playerId).update({
+          score: firebase.firestore.FieldValue.increment(points)
+        });
+      }
+
+      document.getElementById("player-options").classList.add("hidden");
+      const fb = document.getElementById("player-feedback");
+      fb.classList.remove("hidden");
+      fb.className = "flex-1 flex flex-col items-center justify-center text-center rounded-3xl p-8 " + (isCorrect ? "bg-emerald-600" : "bg-rose-600");
+      document.getElementById("pf-icon").textContent = isCorrect ? "✅" : "❌";
+      document.getElementById("pf-title").textContent = isCorrect ? "Benar!" : "Kurang Tepat";
+      document.getElementById("pf-sub").textContent = isCorrect ? `+${points} poin` : "Tetap semangat di soal berikutnya!";
+    }
+
+    document.getElementById("btn-start-host").addEventListener("click", startAsHost);
+    document.getElementById("btn-join-player").addEventListener("click", joinAsPlayer);
+    document.getElementById("btn-lobby-start").addEventListener("click", () => hostStartQuestion(0));
+    document.getElementById("btn-host-reveal").addEventListener("click", hostRevealAnswer);
+    document.getElementById("btn-host-next").addEventListener("click", hostNextStep);
+    document.querySelectorAll(".player-opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => submitAnswer(Number(btn.dataset.choice)));
+    });
+  </script>
+</body>
+</html>
