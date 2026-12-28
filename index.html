@@ -15,7 +15,6 @@
     .btn-opt { transition: transform 0.1s, filter 0.15s; }
     .btn-opt:active { transform: scale(0.96); }
 
-    /* Idle & Interactive Animations */
     @keyframes idleBob {
       0%, 100% { transform: translateY(0px) scale(1); }
       50% { transform: translateY(-7px) scale(1.02); }
@@ -68,7 +67,6 @@
     .bub-1 { animation: bubbleRise 1.4s ease-in infinite; }
     .bub-2 { animation: bubbleRise 1.4s ease-in 0.5s infinite; }
 
-    /* Podium */
     @keyframes riseUp {
       0% { transform: translateY(80px) scale(0.85); opacity: 0; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
@@ -92,6 +90,9 @@
   </style>
 </head>
 <body class="bg-slate-950 text-white min-h-screen flex flex-col">
+
+  <!-- Hidden File Input untuk Foto/Selfie -->
+  <input id="photo-input" type="file" accept="image/*" capture="user" class="hidden" />
 
   <!-- HOME SCREEN -->
   <div id="view-home" class="flex-1 flex flex-col items-center justify-center p-4 md:p-6 text-center">
@@ -207,17 +208,15 @@
     </button>
   </div>
 
-  <!-- PLAYER VIEW (Gaya Kahoot Fluid & Interaktif) -->
+  <!-- PLAYER VIEW -->
   <div id="view-player" class="hidden flex-1 flex flex-col bg-gradient-to-b from-violet-950 via-purple-950 to-slate-950 min-h-screen relative overflow-hidden">
 
-    <!-- Top Floating Action: Edit Karakter -->
     <div class="flex justify-end p-4 pb-0 z-10">
-      <button id="btn-open-customizer" title="Ubah Karakter & Aksesori" class="w-11 h-11 rounded-full bg-white text-slate-900 shadow-lg flex items-center justify-center font-bold hover:scale-105 active:scale-95 transition cursor-pointer">
+      <button id="btn-open-customizer" title="Ubah Karakter, Foto & Aksesori" class="w-11 h-11 rounded-full bg-white text-slate-900 shadow-lg flex items-center justify-center font-bold hover:scale-105 active:scale-95 transition cursor-pointer">
         ✏️
       </button>
     </div>
 
-    <!-- STATE: WAITING / LOBBY -->
     <div id="player-waiting" class="flex-1 flex flex-col items-center justify-center px-6 text-center pb-20">
       <div class="w-60 h-60 rounded-3xl bg-violet-700/70 border-2 border-violet-400/30 shadow-2xl flex items-center justify-center mb-6 overflow-hidden">
         <div id="player-waiting-avatar" class="char-idle"></div>
@@ -226,30 +225,28 @@
       <p class="text-lg font-bold text-violet-100/90 max-w-xs leading-snug">
         Anda sudah masuk! Sudah lihat nama panggilan Anda di layar?
       </p>
+      <button id="btn-quick-photo" class="mt-4 px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-bold flex items-center gap-2 cursor-pointer transition">
+        <span>📸</span> Pakai Foto Wajah Sendiri
+      </button>
     </div>
 
-    <!-- STATE: CUSTOMIZER (Modal 2 Tab Karakter & Aksesori) -->
+    <!-- CUSTOMIZER MODAL -->
     <div id="player-customizer" class="hidden fixed inset-0 z-40 flex flex-col bg-violet-950/95 backdrop-blur-sm">
-      <!-- Live Preview Header -->
       <div class="h-52 flex items-center justify-center relative shrink-0 pt-4">
         <div id="custom-preview" class="char-idle"></div>
       </div>
 
-      <!-- White Bottom Sheet -->
       <div class="flex-1 bg-white text-slate-900 rounded-t-3xl flex flex-col shadow-2xl overflow-hidden pb-20">
-        <!-- 2 Tabs -->
         <div class="grid grid-cols-2 p-3 gap-2 border-b border-slate-200 bg-slate-50">
-          <button id="tab-char" class="py-2.5 rounded-xl font-extrabold text-sm bg-white shadow text-slate-900 border border-slate-200 cursor-pointer">Karakter</button>
-          <button id="tab-acc" class="py-2.5 rounded-xl font-extrabold text-sm text-slate-500 hover:bg-slate-200/60 cursor-pointer">Aksesori</button>
+          <button id="tab-char" class="py-2.5 rounded-xl font-extrabold text-sm bg-white shadow text-slate-900 border border-slate-200 cursor-pointer">Karakter / Foto</button>
+          <button id="tab-acc" class="py-2.5 rounded-xl font-extrabold text-sm text-slate-500 hover:bg-slate-200/60 cursor-pointer">Aksesori (15)</button>
         </div>
 
-        <!-- Grids 3x3 -->
         <div class="flex-1 overflow-y-auto p-4">
           <div id="grid-char" class="grid grid-cols-3 gap-3"></div>
           <div id="grid-acc" class="hidden grid grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- Tombol Selesai -->
         <div class="px-4 py-3 bg-white border-t border-slate-100">
           <button id="btn-close-customizer" class="w-full py-3.5 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-black text-base shadow-lg cursor-pointer">
             Selesai
@@ -258,7 +255,7 @@
       </div>
     </div>
 
-    <!-- STATE: QUESTION OPTIONS -->
+    <!-- QUESTION OPTIONS -->
     <div id="player-options" class="hidden flex-1 flex flex-col justify-center p-4 pb-24 gap-3 max-w-xl w-full mx-auto">
       <button data-choice="0" class="player-opt-btn btn-opt rounded-3xl bg-rose-600 hover:bg-rose-500 font-extrabold text-xl p-5 shadow-lg flex items-center gap-4">
         <span class="bg-black/20 px-4 py-2 rounded-xl">▲</span> <span id="p-opt-0" class="text-left">A</span>
@@ -274,14 +271,14 @@
       </button>
     </div>
 
-    <!-- STATE: FEEDBACK -->
+    <!-- FEEDBACK -->
     <div id="player-feedback" class="hidden flex-1 flex flex-col items-center justify-center text-center m-4 mb-24 rounded-3xl p-8">
       <div id="pf-icon" class="text-6xl mb-4">✅</div>
       <h2 id="pf-title" class="text-3xl font-black mb-2">Benar!</h2>
       <p id="pf-sub" class="text-lg opacity-90 font-bold">+850 poin</p>
     </div>
 
-    <!-- BOTTOM PLAYER BAR (Gaya Kahoot) -->
+    <!-- BOTTOM PLAYER BAR -->
     <div class="fixed bottom-0 left-0 right-0 h-16 bg-violet-900/95 border-t border-violet-700/60 backdrop-blur px-4 flex items-center justify-between z-50">
       <div class="flex items-center gap-2.5">
         <div id="player-avatar-badge" class="w-11 h-11 rounded-xl bg-violet-800 flex items-center justify-center overflow-hidden"></div>
@@ -323,15 +320,14 @@
     ];
 
     const CHAR_LIST = [
-      { id: "koala_lab", name: "Koala Lab", body: "#7c3aed", head: "#94a3b8", ear: "#64748b", snout: "#475569" },
-      { id: "mint_blob", name: "Slime Kolagen", body: "#10b981", head: "#34d399", ear: "#059669", snout: "#065f46" },
-      { id: "cat_chem", name: "Kucing Kimia", body: "#f97316", head: "#fb923c", ear: "#ea580c", snout: "#fed7aa" },
-      { id: "polar_uv", name: "Beruang UV", body: "#0ea5e9", head: "#f1f5f9", ear: "#cbd5e1", snout: "#334155" },
-      { id: "fox_acid", name: "Rubah Asam", body: "#e11d48", head: "#f97316", ear: "#9f1239", snout: "#fef3c7" },
-      { id: "frog_ph", name: "Katak pH", body: "#65a30d", head: "#84cc16", ear: "#4d7c0f", snout: "#ecfccb" },
-      { id: "panda_qc", name: "Panda QC", body: "#4f46e5", head: "#f8fafc", ear: "#1e293b", snout: "#1e293b" },
-      { id: "bunny_h2o", name: "Kelinci H2O", body: "#ec4899", head: "#fce7f3", ear: "#f472b6", snout: "#be185d" },
-      { id: "duck_mol", name: "Bebek Molekul", body: "#eab308", head: "#fde047", ear: "#ca8a04", snout: "#f97316" }
+      { id: "uv_bot", name: "Robot UV", body: "#4f46e5", head: "#38bdf8", ear: "#6366f1", snout: "#0f172a", type: "robot" },
+      { id: "mint_blob", name: "Slime Kolagen", body: "#10b981", head: "#34d399", ear: "#059669", snout: "#065f46", type: "round" },
+      { id: "flask_kid", name: "Labu Hidup", body: "#0ea5e9", head: "#e2e8f0", ear: "#94a3b8", snout: "#34d399", type: "flask" },
+      { id: "cat_chem", name: "Kucing Kimia", body: "#f97316", head: "#fb923c", ear: "#ea580c", snout: "#fed7aa", type: "cat" },
+      { id: "alien_ion", name: "Alien Ion", body: "#8b5cf6", head: "#a78bfa", ear: "#c4b5fd", snout: "#4c1d95", type: "alien" },
+      { id: "frog_ph", name: "Katak pH", body: "#65a30d", head: "#84cc16", ear: "#4d7c0f", snout: "#ecfccb", type: "frog" },
+      { id: "octo_lab", name: "Octo-Lab", body: "#0284c7", head: "#38bdf8", ear: "#0369a1", snout: "#bae6fd", type: "round" },
+      { id: "panda_qc", name: "Panda QC", body: "#334155", head: "#f8fafc", ear: "#1e293b", snout: "#1e293b", type: "round" }
     ];
 
     const ACC_LIST = [
@@ -339,11 +335,17 @@
       { id: "cap", name: "Topi Lab" },
       { id: "goggles", name: "Goggles" },
       { id: "glasses", name: "Kacamata" },
+      { id: "shades", name: "Kaca Hitam" },
       { id: "headphone", name: "Headphone" },
       { id: "beanie", name: "Beanie" },
       { id: "crown", name: "Mahkota" },
       { id: "flask_hat", name: "Mini Labu" },
-      { id: "mask", name: "Masker" }
+      { id: "mask", name: "Masker" },
+      { id: "chef", name: "Topi Tinggi" },
+      { id: "bow", name: "Pita Neon" },
+      { id: "antenna", name: "Antena" },
+      { id: "mustache", name: "Kumis Prof" },
+      { id: "helmet", name: "Helm K3" }
     ];
 
     const OPT_COLORS = ["bg-rose-600", "bg-blue-600", "bg-amber-500 text-slate-950", "bg-emerald-600"];
@@ -352,7 +354,7 @@
     let roomPin = null;
     let playerId = null;
     let playerName = null;
-    let avatarCfg = { charId: "koala_lab", accId: "cap" };
+    let avatarCfg = { charId: "uv_bot", accId: "goggles", photo: null };
     let currentPlayers = [];
     let currentQIndex = 0;
     let timerInterval = null;
@@ -366,10 +368,13 @@
         return `<path d="M22 25 C22 10, 68 10, 68 25 Z" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/><rect x="20" y="23" width="52" height="5" rx="2.5" fill="#7c3aed"/><text x="45" y="20" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">CQ</text>`;
       }
       if (accId === "goggles") {
-        return `<rect x="24" y="29" width="42" height="14" rx="7" fill="rgba(56,189,248,0.5)" stroke="#7c3aed" stroke-width="3"/><line x1="30" y1="33" x2="34" y2="39" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-linecap="round"/>`;
+        return `<rect x="23" y="29" width="44" height="14" rx="7" fill="rgba(56,189,248,0.45)" stroke="#7c3aed" stroke-width="3"/><line x1="30" y1="33" x2="34" y2="39" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-linecap="round"/>`;
       }
       if (accId === "glasses") {
-        return `<circle cx="35" cy="36" r="8" fill="rgba(255,255,255,0.2)" stroke="#0f172a" stroke-width="3"/><circle cx="55" cy="36" r="8" fill="rgba(255,255,255,0.2)" stroke="#0f172a" stroke-width="3"/><line x1="43" y1="36" x2="47" y2="36" stroke="#0f172a" stroke-width="3"/>`;
+        return `<circle cx="35" cy="36" r="8" fill="rgba(255,255,255,0.18)" stroke="#0f172a" stroke-width="3"/><circle cx="55" cy="36" r="8" fill="rgba(255,255,255,0.18)" stroke="#0f172a" stroke-width="3"/><line x1="43" y1="36" x2="47" y2="36" stroke="#0f172a" stroke-width="3"/>`;
+      }
+      if (accId === "shades") {
+        return `<rect x="24" y="30" width="19" height="12" rx="4" fill="#0f172a"/><rect x="47" y="30" width="19" height="12" rx="4" fill="#0f172a"/><line x1="43" y1="34" x2="47" y2="34" stroke="#0f172a" stroke-width="3"/><line x1="28" y1="33" x2="33" y2="38" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>`;
       }
       if (accId === "headphone") {
         return `<path d="M20 35 C20 12, 70 12, 70 35" fill="none" stroke="#f97316" stroke-width="4.5"/><rect x="14" y="28" width="9" height="16" rx="4" fill="#fde047" stroke="#ea580c" stroke-width="2"/><rect x="67" y="28" width="9" height="16" rx="4" fill="#fde047" stroke="#ea580c" stroke-width="2"/>`;
@@ -386,41 +391,109 @@
       if (accId === "mask") {
         return `<path d="M26 42 Q45 47 64 42 L62 54 Q45 59 28 54 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>`;
       }
+      if (accId === "chef") {
+        return `<circle cx="34" cy="15" r="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="45" cy="11" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="56" cy="15" r="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="27" y="18" width="36" height="9" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+      }
+      if (accId === "bow") {
+        return `<polygon points="45,20 31,12 31,28" fill="#ec4899" stroke="#be185d" stroke-width="1.5"/><polygon points="45,20 59,12 59,28" fill="#ec4899" stroke="#be185d" stroke-width="1.5"/><circle cx="45" cy="20" r="4" fill="#fde047"/>`;
+      }
+      if (accId === "antenna") {
+        return `<line x1="36" y1="18" x2="30" y2="6" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="6" r="4" fill="#34d399"/><line x1="54" y1="18" x2="60" y2="6" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="6" r="4" fill="#f472b6"/>`;
+      }
+      if (accId === "mustache") {
+        return `<path d="M29 49 Q37 42 45 48 Q53 42 61 49 Q54 54 45 49 Q36 54 29 49 Z" fill="#1e293b"/>`;
+      }
+      if (accId === "helmet") {
+        return `<path d="M21 26 C21 9, 69 9, 69 26 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><rect x="17" y="24" width="56" height="5" rx="2.5" fill="#eab308"/><rect x="42" y="11" width="6" height="12" rx="2" fill="#fef08a"/>`;
+      }
       return "";
+    }
+
+    function getHeadShapeSVG(ch) {
+      if (ch.type === "robot") {
+        return `<rect x="20" y="17" width="50" height="40" rx="12" fill="${ch.head}" stroke="#1e293b" stroke-width="2"/><rect x="26" y="25" width="38" height="22" rx="7" fill="#0f172a"/><rect x="14" y="29" width="6" height="14" rx="2" fill="${ch.ear}"/><rect x="70" y="29" width="6" height="14" rx="2" fill="${ch.ear}"/>`;
+      }
+      if (ch.type === "flask") {
+        return `<rect x="37" y="10" width="16" height="12" rx="3" fill="${ch.head}" stroke="#475569" stroke-width="1.5"/><path d="M37 22 L19 52 Q17 58 24 58 L66 58 Q73 58 71 52 L53 22 Z" fill="${ch.head}" stroke="#475569" stroke-width="1.5"/><path d="M24 44 Q45 41 66 44 L69 54 Q45 57 21 54 Z" fill="${ch.snout}" opacity="0.85"/>`;
+      }
+      if (ch.type === "cat") {
+        return `<polygon points="22,28 24,10 38,20" fill="${ch.ear}"/><polygon points="68,28 66,10 52,20" fill="${ch.ear}"/><circle cx="45" cy="37" r="23" fill="${ch.head}"/>`;
+      }
+      if (ch.type === "alien") {
+        return `<line x1="34" y1="18" x2="28" y2="7" stroke="${ch.ear}" stroke-width="3"/><circle cx="28" cy="7" r="4" fill="#34d399"/><line x1="56" y1="18" x2="62" y2="7" stroke="${ch.ear}" stroke-width="3"/><circle cx="62" cy="7" r="4" fill="#34d399"/><ellipse cx="45" cy="37" rx="22" ry="24" fill="${ch.head}"/>`;
+      }
+      if (ch.type === "frog") {
+        return `<circle cx="30" cy="20" r="8.5" fill="${ch.head}"/><circle cx="60" cy="20" r="8.5" fill="${ch.head}"/><ellipse cx="45" cy="39" rx="24" ry="19" fill="${ch.head}"/>`;
+      }
+      return `<circle cx="24" cy="24" r="9.5" fill="${ch.ear}"/><circle cx="66" cy="24" r="9.5" fill="${ch.ear}"/><circle cx="45" cy="37" r="23" fill="${ch.head}"/>`;
     }
 
     function renderCharacterSVG(cfg, size = 140, fullBody = true) {
       const c = cfg || avatarCfg;
-      const ch = CHAR_LIST.find(x => x.id === c.charId) || CHAR_LIST[0];
       const acc = getAccSVG(c.accId);
+      const clipId = "clipFace_" + Math.random().toString(36).slice(2, 9);
 
-      if (!fullBody) {
+      // Jika peserta memakai FOTO WAJAH SENDIRI
+      if (c.photo) {
+        const photoHead = `
+          <defs>
+            <clipPath id="${clipId}">
+              <circle cx="45" cy="37" r="23" />
+            </clipPath>
+          </defs>
+          <circle cx="45" cy="37" r="24.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5"/>
+          <image href="${c.photo}" x="22" y="14" width="46" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>
+        `;
+        if (!fullBody) {
+          return `<svg viewBox="10 0 70 65" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${photoHead}${acc}</svg>`;
+        }
         return `
-          <svg viewBox="10 0 70 65" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="24" cy="24" r="10" fill="${ch.ear}"/>
-            <circle cx="66" cy="24" r="10" fill="${ch.ear}"/>
-            <circle cx="45" cy="37" r="23" fill="${ch.head}"/>
-            <g class="blink">
-              <circle cx="36" cy="36" r="5" fill="#fff"/><circle cx="36" cy="36" r="2.6" fill="#0f172a"/>
-              <circle cx="54" cy="36" r="5" fill="#fff"/><circle cx="54" cy="36" r="2.6" fill="#0f172a"/>
+          <svg viewBox="0 0 90 96" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+            <path d="M36 72 L30 88" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
+            <path d="M54 72 L60 88" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
+            <ellipse cx="26" cy="89" rx="8" ry="4.5" fill="#1e3a8a"/>
+            <ellipse cx="64" cy="89" rx="8" ry="4.5" fill="#1e3a8a"/>
+            <rect x="28" y="54" width="34" height="24" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <path d="M39 54 L45 64 L51 54" fill="#3b82f6"/>
+            <g class="hand-l">
+              <path d="M29 58 L14 62" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="11" cy="64" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
             </g>
-            <ellipse cx="45" cy="45" rx="7" ry="5" fill="${ch.snout}"/>
-            <path d="M40 52 Q45 56 50 52" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+            <g class="hand-r">
+              <path d="M61 58 L76 62" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="79" cy="64" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            </g>
+            ${photoHead}
             ${acc}
           </svg>`;
       }
 
+      const ch = CHAR_LIST.find(x => x.id === c.charId) || CHAR_LIST[0];
+      const head = getHeadShapeSVG(ch);
+      const faceEyes = `
+        <g class="blink">
+          <circle cx="36" cy="36" r="5.5" fill="#ffffff"/>
+          <circle cx="36" cy="36" r="3" fill="${ch.type === "robot" ? "#38bdf8" : "#0f172a"}"/>
+          <circle cx="37" cy="34.8" r="1.2" fill="#fff"/>
+          <circle cx="54" cy="36" r="5.5" fill="#ffffff"/>
+          <circle cx="54" cy="36" r="3" fill="${ch.type === "robot" ? "#38bdf8" : "#0f172a"}"/>
+          <circle cx="55" cy="34.8" r="1.2" fill="#fff"/>
+        </g>
+        ${ch.type === "robot" || ch.type === "flask" ? "" : `<ellipse cx="45" cy="45" rx="6" ry="4" fill="${ch.snout}"/>`}
+        <path d="M39 51.5 Q45 56.5 51 51.5" fill="none" stroke="${ch.type === "robot" ? "#38bdf8" : "#0f172a"}" stroke-width="2.2" stroke-linecap="round"/>
+      `;
+
+      if (!fullBody) {
+        return `<svg viewBox="10 0 70 65" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${head}${faceEyes}${acc}</svg>`;
+      }
+
       return `
         <svg viewBox="0 0 90 96" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
-          <!-- Legs -->
           <path d="M36 72 L30 88" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
           <path d="M54 72 L60 88" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
-          <!-- Shoes -->
           <ellipse cx="26" cy="89" rx="8" ry="4.5" fill="#1e3a8a"/>
           <ellipse cx="64" cy="89" rx="8" ry="4.5" fill="#1e3a8a"/>
-          <!-- Torso -->
           <rect x="28" y="54" width="34" height="24" rx="10" fill="${ch.body}"/>
-          <!-- Waving Hands (white gloves style Kahoot) -->
           <g class="hand-l">
             <path d="M29 58 L14 62" stroke="${ch.body}" stroke-width="7" stroke-linecap="round"/>
             <circle cx="11" cy="64" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -429,27 +502,47 @@
             <path d="M61 58 L76 62" stroke="${ch.body}" stroke-width="7" stroke-linecap="round"/>
             <circle cx="79" cy="64" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
           </g>
-          <!-- Ears -->
-          <circle cx="24" cy="24" r="10" fill="${ch.ear}"/>
-          <circle cx="66" cy="24" r="10" fill="${ch.ear}"/>
-          <!-- Head -->
-          <circle cx="45" cy="37" r="23" fill="${ch.head}"/>
-          <!-- Eyes -->
-          <g class="blink">
-            <circle cx="36" cy="36" r="5.5" fill="#ffffff"/>
-            <circle cx="36" cy="36" r="3" fill="#0f172a"/>
-            <circle cx="37" cy="34.8" r="1.2" fill="#fff"/>
-            <circle cx="54" cy="36" r="5.5" fill="#ffffff"/>
-            <circle cx="54" cy="36" r="3" fill="#0f172a"/>
-            <circle cx="55" cy="34.8" r="1.2" fill="#fff"/>
-          </g>
-          <!-- Snout & Smile -->
-          <ellipse cx="45" cy="45" rx="7" ry="5" fill="${ch.snout}"/>
-          <path d="M39 51.5 Q45 57.5 51 51.5 Z" fill="#ef4444"/>
-          <path d="M38 51 Q45 55.5 52 51" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+          ${head}
+          ${faceEyes}
           ${acc}
         </svg>`;
     }
+
+    // Kompresi otomatis foto selfie -> 140x140 JPEG Base64 (~10 KB)
+    const photoInput = document.getElementById("photo-input");
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement("canvas");
+          const size = 140;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          avatarCfg.photo = canvas.toDataURL("image/jpeg", 0.72);
+          updatePlayerAvatars(true);
+          buildCustomizerGrids();
+          if (roomPin && playerId) {
+            await db.collection("rooms").doc(roomPin).collection("players").doc(playerId).update({
+              avatarCfg: Object.assign({}, avatarCfg)
+            });
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btn-quick-photo").addEventListener("click", () => {
+      photoInput.click();
+    });
 
     function updatePlayerAvatars(pop = false) {
       const waitEl = document.getElementById("player-waiting-avatar");
@@ -469,15 +562,29 @@
 
     function buildCustomizerGrids() {
       const gChar = document.getElementById("grid-char");
-      gChar.innerHTML = CHAR_LIST.map(ch => `
-        <button type="button" data-char="${ch.id}" class="grid-card ${avatarCfg.charId === ch.id ? "selected" : ""} bg-slate-100 border-2 border-slate-200 rounded-2xl p-2 flex flex-col items-center cursor-pointer">
-          ${renderCharacterSVG({ charId: ch.id, accId: "none" }, 62, false)}
+      const photoCardHTML = `
+        <button type="button" id="btn-upload-photo-card" class="grid-card ${avatarCfg.photo ? "selected" : ""} bg-violet-50 border-2 border-dashed border-violet-400 rounded-2xl p-2 flex flex-col items-center justify-center cursor-pointer">
+          ${avatarCfg.photo ? renderCharacterSVG({ photo: avatarCfg.photo, accId: "none" }, 56, false) : `<div class="text-3xl my-1.5">📸</div>`}
+          <span class="text-[11px] font-extrabold text-violet-700 mt-1">Foto Saya</span>
+        </button>
+      `;
+
+      const charCardsHTML = CHAR_LIST.map(ch => `
+        <button type="button" data-char="${ch.id}" class="grid-card ${!avatarCfg.photo && avatarCfg.charId === ch.id ? "selected" : ""} bg-slate-100 border-2 border-slate-200 rounded-2xl p-2 flex flex-col items-center cursor-pointer">
+          ${renderCharacterSVG({ charId: ch.id, accId: "none", photo: null }, 60, false)}
           <span class="text-[11px] font-extrabold text-slate-700 mt-1">${ch.name}</span>
         </button>
       `).join("");
 
-      gChar.querySelectorAll("button").forEach(btn => {
+      gChar.innerHTML = photoCardHTML + charCardsHTML;
+
+      document.getElementById("btn-upload-photo-card").addEventListener("click", () => {
+        photoInput.click();
+      });
+
+      gChar.querySelectorAll("button[data-char]").forEach(btn => {
         btn.addEventListener("click", () => {
+          avatarCfg.photo = null;
           avatarCfg.charId = btn.dataset.char;
           gChar.querySelectorAll(".grid-card").forEach(b => b.classList.remove("selected"));
           btn.classList.add("selected");
@@ -488,7 +595,7 @@
       const gAcc = document.getElementById("grid-acc");
       gAcc.innerHTML = ACC_LIST.map(ac => `
         <button type="button" data-acc="${ac.id}" class="grid-card ${avatarCfg.accId === ac.id ? "selected" : ""} bg-slate-100 border-2 border-slate-200 rounded-2xl p-2 flex flex-col items-center cursor-pointer">
-          <svg viewBox="10 0 70 60" width="62" height="54">
+          <svg viewBox="10 0 70 60" width="60" height="52">
             <circle cx="45" cy="36" r="19" fill="#e2e8f0"/>
             ${getAccSVG(ac.id)}
           </svg>
@@ -506,7 +613,6 @@
       });
     }
 
-    // Tabs Customizer
     document.getElementById("tab-char").addEventListener("click", () => {
       document.getElementById("grid-char").classList.remove("hidden");
       document.getElementById("grid-acc").classList.add("hidden");
@@ -536,7 +642,6 @@
       }
     });
 
-    // Tombol Bereaksi (Emoji melayang)
     const REACTIONS = ["🧪", "🔥", "🎉", "💡", "👏", "🤩"];
     document.getElementById("btn-react").addEventListener("click", () => {
       const emoji = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
