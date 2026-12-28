@@ -10,17 +10,65 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .btn-opt { transition: transform 0.1s, filter 0.15s; }
-    .btn-opt:active { transform: scale(0.97); }
+    .btn-opt:active { transform: scale(0.96); }
 
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    /* Idle & Interactive Animations */
+    @keyframes idleBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.02); }
     }
-    .avatar-float { animation: floatSlow 2.6s ease-in-out infinite; }
+    .char-idle { animation: idleBob 2.4s ease-in-out infinite; }
 
+    @keyframes popSwitch {
+      0% { transform: scale(0.75) translateY(14px); }
+      45% { transform: scale(1.16) translateY(-10px); }
+      75% { transform: scale(0.95) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .char-pop { animation: popSwitch 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes blinkEyes {
+      0%, 91%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+    .blink { transform-origin: center; transform-box: fill-box; animation: blinkEyes 3.8s infinite; }
+
+    @keyframes waveLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-16deg); }
+    }
+    @keyframes waveRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(16deg); }
+    }
+    .hand-l { transform-origin: 22px 58px; animation: waveLeft 2s ease-in-out infinite; }
+    .hand-r { transform-origin: 68px 58px; animation: waveRight 2s ease-in-out infinite 0.3s; }
+
+    @keyframes floatEmoji {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-130px) scale(1.4); opacity: 0; }
+    }
+    .reaction-pop {
+      position: fixed;
+      bottom: 84px;
+      right: 28px;
+      font-size: 2.2rem;
+      pointer-events: none;
+      animation: floatEmoji 1.3s ease-out forwards;
+      z-index: 60;
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.6); opacity: 0.95; }
+      100% { transform: translateY(-14px) scale(1.2); opacity: 0; }
+    }
+    .bub-1 { animation: bubbleRise 1.4s ease-in infinite; }
+    .bub-2 { animation: bubbleRise 1.4s ease-in 0.5s infinite; }
+
+    /* Podium */
     @keyframes riseUp {
       0% { transform: translateY(80px) scale(0.85); opacity: 0; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
@@ -34,11 +82,12 @@
     .podium-animate-1 { animation: riseUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards; opacity: 0; }
     .winner-float { animation: bounceSlow 2s ease-in-out infinite 2s; }
 
-    .opt-pill { transition: all 0.15s; }
-    .opt-pill.active {
-      border-color: #34d399 !important;
-      background-color: rgba(16, 185, 129, 0.2) !important;
-      color: #a7f3d0 !important;
+    .grid-card { transition: transform 0.15s, border-color 0.15s, background-color 0.15s; }
+    .grid-card:active { transform: scale(0.92); }
+    .grid-card.selected {
+      border-color: #7c3aed !important;
+      background-color: #f3e8ff !important;
+      box-shadow: 0 0 0 2px #7c3aed;
     }
   </style>
 </head>
@@ -46,92 +95,35 @@
 
   <!-- HOME SCREEN -->
   <div id="view-home" class="flex-1 flex flex-col items-center justify-center p-4 md:p-6 text-center">
-    <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl">
-      <div class="inline-block px-4 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold mb-3">
+    <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-7 shadow-2xl">
+      <div class="inline-block px-4 py-1 rounded-full bg-violet-500/20 text-violet-300 text-xs font-bold mb-3">
         Interactive Live Quiz 🧪
       </div>
-      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-1 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+      <h1 class="text-4xl font-black tracking-tight mb-1 bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
         Collagen Quizz
       </h1>
-      <p class="text-slate-400 text-sm mb-5">Pengetahuan Kolagen & Sekilas Metode Analisa</p>
+      <p class="text-slate-400 text-sm mb-6">Pengetahuan Kolagen & Sekilas Metode Analisa</p>
 
-      <div class="space-y-4">
-        <button id="btn-start-host" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base shadow-lg shadow-indigo-600/30 transition cursor-pointer">
+      <div class="space-y-3.5">
+        <button id="btn-start-host" class="w-full py-3.5 rounded-2xl bg-violet-600 hover:bg-violet-500 font-extrabold text-base shadow-lg shadow-violet-600/30 transition cursor-pointer">
           🖥️ Mulai sebagai Host (Layar Presentasi)
         </button>
 
-        <div class="relative py-1">
+        <div class="relative py-2">
           <div class="border-t border-slate-800"></div>
           <span class="bg-slate-900 px-3 text-xs text-slate-500 uppercase font-bold relative -top-3">Atau Gabung Sebagai Peserta</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <input id="input-pin" type="text" maxlength="6" placeholder="PIN 6 DIGIT"
-            class="w-full text-center text-lg tracking-widest font-bold py-2.5 rounded-2xl bg-slate-950 border border-slate-700 focus:border-indigo-500 outline-none uppercase" />
-          <input id="input-name" type="text" maxlength="16" placeholder="Nama Panggilan"
-            class="w-full text-center text-base font-semibold py-2.5 rounded-2xl bg-slate-950 border border-slate-700 focus:border-indigo-500 outline-none" />
-        </div>
+        <input id="input-pin" type="text" maxlength="6" placeholder="PIN 6 DIGIT"
+          class="w-full text-center text-2xl tracking-widest font-black py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-violet-500 outline-none uppercase" />
+        <input id="input-name" type="text" maxlength="16" placeholder="Nama Panggilan"
+          class="w-full text-center text-lg font-bold py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-violet-500 outline-none" />
 
-        <!-- Custom Character Builder -->
-        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 text-left space-y-3">
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex-1">
-              <p class="text-xs font-bold text-indigo-300 uppercase">Rakit Karakter Lab Kamu</p>
-              <p class="text-[11px] text-slate-400">Pilih warna kulit, pakaian, dan atribut kimia.</p>
-            </div>
-            <div id="avatar-preview-box" class="w-20 h-20 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center avatar-float shrink-0"></div>
-          </div>
-
-          <!-- Skin -->
-          <div>
-            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Warna Kulit</p>
-            <div class="flex gap-2" id="pick-skin">
-              <button type="button" data-val="#fde2c4" class="opt-pill active w-8 h-8 rounded-full border-2 border-slate-700 cursor-pointer" style="background:#fde2c4"></button>
-              <button type="button" data-val="#f1c27d" class="opt-pill w-8 h-8 rounded-full border-2 border-slate-700 cursor-pointer" style="background:#f1c27d"></button>
-              <button type="button" data-val="#c68642" class="opt-pill w-8 h-8 rounded-full border-2 border-slate-700 cursor-pointer" style="background:#c68642"></button>
-              <button type="button" data-val="#8d5524" class="opt-pill w-8 h-8 rounded-full border-2 border-slate-700 cursor-pointer" style="background:#8d5524"></button>
-            </div>
-          </div>
-
-          <!-- Outfit -->
-          <div>
-            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Pakaian Lab</p>
-            <div class="grid grid-cols-4 gap-1.5" id="pick-outfit">
-              <button type="button" data-val="white" class="opt-pill active py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">Jas Putih</button>
-              <button type="button" data-val="blue" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">Jas Biru</button>
-              <button type="button" data-val="indigo" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">Hoodie</button>
-              <button type="button" data-val="yellow" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">Hazmat</button>
-            </div>
-          </div>
-
-          <!-- Accessory -->
-          <div>
-            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Kacamata / Kepala</p>
-            <div class="grid grid-cols-4 gap-1.5" id="pick-head">
-              <button type="button" data-val="goggles" class="opt-pill active py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">Goggles</button>
-              <button type="button" data-val="glasses" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">Kacamata</button>
-              <button type="button" data-val="mask" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">Masker</button>
-              <button type="button" data-val="none" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">Polos</button>
-            </div>
-          </div>
-
-          <!-- Hand Item -->
-          <div>
-            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Atribut Kimia</p>
-            <div class="grid grid-cols-4 gap-1.5" id="pick-item">
-              <button type="button" data-val="flask" class="opt-pill active py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">⚗️ Labu</button>
-              <button type="button" data-val="tube" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">🧪 Tabung</button>
-              <button type="button" data-val="atom" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">⚛️ Atom</button>
-              <button type="button" data-val="dna" class="opt-pill py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold cursor-pointer">🧬 DNA</button>
-            </div>
-          </div>
-        </div>
-
-        <button id="btn-join-player" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-bold text-base shadow-lg shadow-emerald-600/30 transition cursor-pointer">
+        <button id="btn-join-player" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-lg shadow-lg shadow-emerald-600/30 transition cursor-pointer">
           🚀 Gabung Kuis
         </button>
       </div>
-      <p id="home-error" class="text-rose-400 text-sm font-semibold mt-3 hidden"></p>
+      <p id="home-error" class="text-rose-400 text-sm font-semibold mt-4 hidden"></p>
     </div>
   </div>
 
@@ -140,17 +132,17 @@
     <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-3xl p-6 mb-6">
       <div>
         <p class="text-slate-400 text-sm font-semibold">PIN Ruangan Kuis</p>
-        <div id="host-pin-display" class="text-6xl font-extrabold tracking-widest text-indigo-400">------</div>
+        <div id="host-pin-display" class="text-6xl font-black tracking-widest text-violet-400">------</div>
         <p class="text-slate-400 text-sm mt-2">Buka di HP: <span id="host-url-display" class="text-white font-semibold underline"></span></p>
       </div>
       <div class="flex items-center gap-6">
         <div class="bg-white p-3 rounded-2xl" id="qrcode-box"></div>
         <div class="flex flex-col gap-3">
           <div class="bg-slate-800 px-5 py-3 rounded-2xl text-center">
-            <div class="text-3xl font-extrabold text-emerald-400" id="lobby-player-count">0</div>
+            <div class="text-3xl font-black text-emerald-400" id="lobby-player-count">0</div>
             <div class="text-xs text-slate-400 uppercase font-bold">Peserta Masuk</div>
           </div>
-          <button id="btn-lobby-start" class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-lg shadow-lg transition cursor-pointer">
+          <button id="btn-lobby-start" class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-black text-lg shadow-lg transition cursor-pointer">
             Mulai Kuis ▶
           </button>
         </div>
@@ -169,7 +161,7 @@
   <div id="view-host-game" class="hidden flex-1 flex flex-col p-6 max-w-6xl w-full mx-auto">
     <div class="flex items-center justify-between mb-4">
       <span id="host-q-progress" class="px-4 py-1.5 rounded-full bg-slate-800 font-bold text-sm">Soal 1 / 10</span>
-      <div id="host-timer" class="w-16 h-16 rounded-full bg-indigo-600 flex items-center justify-center text-3xl font-extrabold shadow-lg">20</div>
+      <div id="host-timer" class="w-16 h-16 rounded-full bg-violet-600 flex items-center justify-center text-3xl font-black shadow-lg">20</div>
       <span id="host-answer-count" class="px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-sm">0 Menjawab</span>
     </div>
 
@@ -180,15 +172,15 @@
     <div id="host-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
 
     <div id="host-leaderboard-panel" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 mb-6">
-      <h3 class="text-2xl font-extrabold text-center mb-4 text-amber-400">🏆 Papan Peringkat Sementara</h3>
+      <h3 class="text-2xl font-black text-center mb-4 text-amber-400">🏆 Papan Peringkat Sementara</h3>
       <div id="host-leaderboard-list" class="space-y-2 max-w-2xl mx-auto"></div>
     </div>
 
     <div class="flex justify-end gap-3 mt-auto">
-      <button id="btn-host-reveal" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition cursor-pointer">
+      <button id="btn-host-reveal" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition cursor-pointer">
         Tampilkan Jawaban
       </button>
-      <button id="btn-host-next" class="hidden px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-extrabold transition cursor-pointer">
+      <button id="btn-host-next" class="hidden px-8 py-3 rounded-2xl bg-violet-600 hover:bg-violet-500 font-black transition cursor-pointer">
         Lanjut ➡
       </button>
     </div>
@@ -199,57 +191,108 @@
     <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 text-amber-300 text-sm font-bold mb-2">
       🎉 Hasil Akhir Collagen Quizz 🎉
     </div>
-    <h1 class="text-4xl md:text-5xl font-extrabold mb-10 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">
+    <h1 class="text-4xl md:text-5xl font-black mb-10 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">
       🏆 Podium Juara Laboratorium
     </h1>
 
-    <div id="podium-stage" class="flex items-end justify-center gap-4 md:gap-6 w-full max-w-3xl mb-10 min-h-[360px]"></div>
+    <div id="podium-stage" class="flex items-end justify-center gap-4 md:gap-6 w-full max-w-3xl mb-10 min-h-[380px]"></div>
 
     <div id="podium-runners-up" class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl p-5 hidden">
       <h3 class="text-sm font-bold text-slate-400 uppercase mb-3">Peringkat Selanjutnya</h3>
       <div id="podium-runners-list" class="space-y-2"></div>
     </div>
 
-    <button onclick="location.reload()" class="mt-8 px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-extrabold transition cursor-pointer">
+    <button onclick="location.reload()" class="mt-8 px-8 py-3.5 rounded-2xl bg-violet-600 hover:bg-violet-500 font-extrabold transition cursor-pointer">
       🔄 Buat Ruangan Baru
     </button>
   </div>
 
-  <!-- PLAYER VIEW -->
-  <div id="view-player" class="hidden flex-1 flex flex-col p-4 max-w-xl w-full mx-auto">
-    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 mb-4">
-      <div class="flex items-center gap-2 font-bold text-indigo-300">
-        <div id="player-avatar-badge" class="w-10 h-10 flex items-center justify-center"></div>
-        <span id="player-name-badge">Peserta</span>
+  <!-- PLAYER VIEW (Gaya Kahoot Fluid & Interaktif) -->
+  <div id="view-player" class="hidden flex-1 flex flex-col bg-gradient-to-b from-violet-950 via-purple-950 to-slate-950 min-h-screen relative overflow-hidden">
+
+    <!-- Top Floating Action: Edit Karakter -->
+    <div class="flex justify-end p-4 pb-0 z-10">
+      <button id="btn-open-customizer" title="Ubah Karakter & Aksesori" class="w-11 h-11 rounded-full bg-white text-slate-900 shadow-lg flex items-center justify-center font-bold hover:scale-105 active:scale-95 transition cursor-pointer">
+        ✏️
+      </button>
+    </div>
+
+    <!-- STATE: WAITING / LOBBY -->
+    <div id="player-waiting" class="flex-1 flex flex-col items-center justify-center px-6 text-center pb-20">
+      <div class="w-60 h-60 rounded-3xl bg-violet-700/70 border-2 border-violet-400/30 shadow-2xl flex items-center justify-center mb-6 overflow-hidden">
+        <div id="player-waiting-avatar" class="char-idle"></div>
       </div>
-      <div class="font-extrabold text-amber-400" id="player-score-badge">0 poin</div>
+      <div id="player-waiting-name" class="text-3xl font-black tracking-tight mb-2">Peserta</div>
+      <p class="text-lg font-bold text-violet-100/90 max-w-xs leading-snug">
+        Anda sudah masuk! Sudah lihat nama panggilan Anda di layar?
+      </p>
     </div>
 
-    <div id="player-waiting" class="flex-1 flex flex-col items-center justify-center text-center bg-slate-900 border border-slate-800 rounded-3xl p-8">
-      <div id="player-waiting-avatar" class="w-28 h-28 mb-4 avatar-float flex items-center justify-center"></div>
-      <h2 class="text-2xl font-extrabold mb-2">Kamu sudah masuk!</h2>
-      <p class="text-slate-400">Lihat layar utama dan bersiap untuk soal berikutnya.</p>
+    <!-- STATE: CUSTOMIZER (Modal 2 Tab Karakter & Aksesori) -->
+    <div id="player-customizer" class="hidden fixed inset-0 z-40 flex flex-col bg-violet-950/95 backdrop-blur-sm">
+      <!-- Live Preview Header -->
+      <div class="h-52 flex items-center justify-center relative shrink-0 pt-4">
+        <div id="custom-preview" class="char-idle"></div>
+      </div>
+
+      <!-- White Bottom Sheet -->
+      <div class="flex-1 bg-white text-slate-900 rounded-t-3xl flex flex-col shadow-2xl overflow-hidden pb-20">
+        <!-- 2 Tabs -->
+        <div class="grid grid-cols-2 p-3 gap-2 border-b border-slate-200 bg-slate-50">
+          <button id="tab-char" class="py-2.5 rounded-xl font-extrabold text-sm bg-white shadow text-slate-900 border border-slate-200 cursor-pointer">Karakter</button>
+          <button id="tab-acc" class="py-2.5 rounded-xl font-extrabold text-sm text-slate-500 hover:bg-slate-200/60 cursor-pointer">Aksesori</button>
+        </div>
+
+        <!-- Grids 3x3 -->
+        <div class="flex-1 overflow-y-auto p-4">
+          <div id="grid-char" class="grid grid-cols-3 gap-3"></div>
+          <div id="grid-acc" class="hidden grid grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Tombol Selesai -->
+        <div class="px-4 py-3 bg-white border-t border-slate-100">
+          <button id="btn-close-customizer" class="w-full py-3.5 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-black text-base shadow-lg cursor-pointer">
+            Selesai
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div id="player-options" class="hidden flex-1 grid grid-cols-1 gap-4 my-2">
-      <button data-choice="0" class="player-opt-btn btn-opt rounded-3xl bg-rose-600 hover:bg-rose-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
-        <span class="bg-black/20 px-4 py-2 rounded-xl">▲</span> <span id="p-opt-0" class="text-left text-lg">A</span>
+    <!-- STATE: QUESTION OPTIONS -->
+    <div id="player-options" class="hidden flex-1 flex flex-col justify-center p-4 pb-24 gap-3 max-w-xl w-full mx-auto">
+      <button data-choice="0" class="player-opt-btn btn-opt rounded-3xl bg-rose-600 hover:bg-rose-500 font-extrabold text-xl p-5 shadow-lg flex items-center gap-4">
+        <span class="bg-black/20 px-4 py-2 rounded-xl">▲</span> <span id="p-opt-0" class="text-left">A</span>
       </button>
-      <button data-choice="1" class="player-opt-btn btn-opt rounded-3xl bg-blue-600 hover:bg-blue-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
-        <span class="bg-black/20 px-4 py-2 rounded-xl">◆</span> <span id="p-opt-1" class="text-left text-lg">B</span>
+      <button data-choice="1" class="player-opt-btn btn-opt rounded-3xl bg-blue-600 hover:bg-blue-500 font-extrabold text-xl p-5 shadow-lg flex items-center gap-4">
+        <span class="bg-black/20 px-4 py-2 rounded-xl">◆</span> <span id="p-opt-1" class="text-left">B</span>
       </button>
-      <button data-choice="2" class="player-opt-btn btn-opt rounded-3xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
-        <span class="bg-black/15 px-4 py-2 rounded-xl">●</span> <span id="p-opt-2" class="text-left text-lg">C</span>
+      <button data-choice="2" class="player-opt-btn btn-opt rounded-3xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xl p-5 shadow-lg flex items-center gap-4">
+        <span class="bg-black/15 px-4 py-2 rounded-xl">●</span> <span id="p-opt-2" class="text-left">C</span>
       </button>
-      <button data-choice="3" class="player-opt-btn btn-opt rounded-3xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
-        <span class="bg-black/20 px-4 py-2 rounded-xl">■</span> <span id="p-opt-3" class="text-left text-lg">D</span>
+      <button data-choice="3" class="player-opt-btn btn-opt rounded-3xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-xl p-5 shadow-lg flex items-center gap-4">
+        <span class="bg-black/20 px-4 py-2 rounded-xl">■</span> <span id="p-opt-3" class="text-left">D</span>
       </button>
     </div>
 
-    <div id="player-feedback" class="hidden flex-1 flex flex-col items-center justify-center text-center rounded-3xl p-8">
+    <!-- STATE: FEEDBACK -->
+    <div id="player-feedback" class="hidden flex-1 flex flex-col items-center justify-center text-center m-4 mb-24 rounded-3xl p-8">
       <div id="pf-icon" class="text-6xl mb-4">✅</div>
-      <h2 id="pf-title" class="text-3xl font-extrabold mb-2">Benar!</h2>
-      <p id="pf-sub" class="text-lg opacity-90">+850 poin</p>
+      <h2 id="pf-title" class="text-3xl font-black mb-2">Benar!</h2>
+      <p id="pf-sub" class="text-lg opacity-90 font-bold">+850 poin</p>
+    </div>
+
+    <!-- BOTTOM PLAYER BAR (Gaya Kahoot) -->
+    <div class="fixed bottom-0 left-0 right-0 h-16 bg-violet-900/95 border-t border-violet-700/60 backdrop-blur px-4 flex items-center justify-between z-50">
+      <div class="flex items-center gap-2.5">
+        <div id="player-avatar-badge" class="w-11 h-11 rounded-xl bg-violet-800 flex items-center justify-center overflow-hidden"></div>
+        <div class="leading-tight">
+          <div id="player-name-badge" class="font-extrabold text-sm">Peserta</div>
+          <div id="player-score-badge" class="font-black text-xs text-amber-300">0</div>
+        </div>
+      </div>
+      <button id="btn-react" class="px-4 py-2 rounded-xl bg-violet-800 hover:bg-violet-700 border border-violet-600/60 font-bold text-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition">
+        <span>😊</span> Bereaksi
+      </button>
     </div>
   </div>
 
@@ -266,18 +309,41 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    // 8 Soal Umum Kolagen + 2 Soal Teknis Ringan
     const QUESTIONS = [
       { q: "Kolagen merupakan salah satu jenis makromolekul biologis yang paling banyak ditemukan di tubuh manusia. Termasuk golongan apakah kolagen?", opts: ["Karbohidrat", "Protein struktural", "Lemak (Lipid)", "Vitamin"], a: 1 },
       { q: "Apa fungsi utama kolagen pada kulit manusia?", opts: ["Menghasilkan pigmen melanin", "Menjaga kekenyalan dan elastisitas kulit", "Menyimpan cadangan energi", "Mengangkut oksigen dalam darah"], a: 1 },
       { q: "Jenis kolagen manakah yang paling banyak (sekitar 90%) ditemukan di kulit, tulang, dan tendon manusia?", opts: ["Tipe I", "Tipe II", "Tipe IV", "Tipe X"], a: 0 },
       { q: "Kolagen Tipe II umumnya banyak ditemukan dan berperan penting dalam menjaga kesehatan...", opts: ["Rambut dan kuku", "Sendi dan tulang rawan", "Pembuluh darah", "Enzim pencernaan"], a: 1 },
-      { q: "Berikut ini yang BUKAN merupakan sumber alami kolagen yang umum dimanfaatkan adalah...", opts: ["Kulit dan sisik ikan (Marine)", "Tulang sapi (Bovine)", "Tulang rawan ayam (Porcine/Poultry)", "Buah jeruk dan sayuran hijau"], a: 3 },
+      { q: "Berikut ini yang BUKAN merupakan sumber alami kolagen yang umum dimanfaatkan adalah...", opts: ["Kulit dan sisik ikan (Marine)", "Tulang sapi (Bovine)", "Tulang rawan ayam (Poultry)", "Buah jeruk dan sayuran hijau"], a: 3 },
       { q: "Vitamin apa yang sangat dibutuhkan tubuh sebagai kofaktor dalam proses pembentukan (sintesis) kolagen alami?", opts: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], a: 1 },
       { q: "Mengapa produksi kolagen alami dalam tubuh manusia semakin menurun seiring bertambahnya usia?", opts: ["Karena sel fibroblas melambat", "Karena kelebihan air minum", "Karena tubuh berhenti makan protein", "Karena suhu tubuh meningkat"], a: 0 },
       { q: "Mengapa suplemen minuman kolagen sering menggunakan bentuk 'Hydrolyzed Collagen' atau peptida?", opts: ["Agar warnanya lebih terang", "Agar ukurannya lebih kecil sehingga mudah diserap tubuh", "Agar rasanya lebih manis", "Agar tidak perlu disimpan di tempat kering"], a: 1 },
       { q: "[Sekilas Teknis] Asam amino khas apa yang menjadi penanda utama (biomarker) untuk mengukur kadar kolagen pada metode AOAC 990.26?", opts: ["Triptofan", "Hidroksiprolin", "Sistein", "Metionin"], a: 1 },
       { q: "[Sekilas Teknis] Pada panjang gelombang berapakah hasil reaksi warna analisa kolagen (AOAC 990.26) dibaca dengan UV-Vis?", opts: ["450 nm", "520 nm", "558 nm", "620 nm"], a: 2 }
+    ];
+
+    const CHAR_LIST = [
+      { id: "koala_lab", name: "Koala Lab", body: "#7c3aed", head: "#94a3b8", ear: "#64748b", snout: "#475569" },
+      { id: "mint_blob", name: "Slime Kolagen", body: "#10b981", head: "#34d399", ear: "#059669", snout: "#065f46" },
+      { id: "cat_chem", name: "Kucing Kimia", body: "#f97316", head: "#fb923c", ear: "#ea580c", snout: "#fed7aa" },
+      { id: "polar_uv", name: "Beruang UV", body: "#0ea5e9", head: "#f1f5f9", ear: "#cbd5e1", snout: "#334155" },
+      { id: "fox_acid", name: "Rubah Asam", body: "#e11d48", head: "#f97316", ear: "#9f1239", snout: "#fef3c7" },
+      { id: "frog_ph", name: "Katak pH", body: "#65a30d", head: "#84cc16", ear: "#4d7c0f", snout: "#ecfccb" },
+      { id: "panda_qc", name: "Panda QC", body: "#4f46e5", head: "#f8fafc", ear: "#1e293b", snout: "#1e293b" },
+      { id: "bunny_h2o", name: "Kelinci H2O", body: "#ec4899", head: "#fce7f3", ear: "#f472b6", snout: "#be185d" },
+      { id: "duck_mol", name: "Bebek Molekul", body: "#eab308", head: "#fde047", ear: "#ca8a04", snout: "#f97316" }
+    ];
+
+    const ACC_LIST = [
+      { id: "none", name: "Polos" },
+      { id: "cap", name: "Topi Lab" },
+      { id: "goggles", name: "Goggles" },
+      { id: "glasses", name: "Kacamata" },
+      { id: "headphone", name: "Headphone" },
+      { id: "beanie", name: "Beanie" },
+      { id: "crown", name: "Mahkota" },
+      { id: "flask_hat", name: "Mini Labu" },
+      { id: "mask", name: "Masker" }
     ];
 
     const OPT_COLORS = ["bg-rose-600", "bg-blue-600", "bg-amber-500 text-slate-950", "bg-emerald-600"];
@@ -286,7 +352,7 @@
     let roomPin = null;
     let playerId = null;
     let playerName = null;
-    let avatarCfg = { skin: "#fde2c4", outfit: "white", head: "goggles", item: "flask" };
+    let avatarCfg = { charId: "koala_lab", accId: "cap" };
     let currentPlayers = [];
     let currentQIndex = 0;
     let timerInterval = null;
@@ -295,79 +361,191 @@
     let hasAnsweredCurrent = false;
     let showingLeaderboard = false;
 
-    // SVG Character Renderer
-    function renderAvatarSVG(cfg, size = 64) {
-      const c = cfg || { skin: "#fde2c4", outfit: "white", head: "goggles", item: "flask" };
-      const outfitColors = {
-        white: { main: "#f8fafc", collar: "#3b82f6", pocket: "#cbd5e1" },
-        blue: { main: "#38bdf8", collar: "#0369a1", pocket: "#0284c7" },
-        indigo: { main: "#6366f1", collar: "#312e81", pocket: "#4338ca" },
-        yellow: { main: "#facc15", collar: "#a16207", pocket: "#ca8a04" }
-      };
-      const oc = outfitColors[c.outfit] || outfitColors.white;
-
-      let headGear = "";
-      if (c.head === "goggles") {
-        headGear = `<rect x="20" y="25" width="24" height="8" rx="3" fill="rgba(56,189,248,0.45)" stroke="#0ea5e9" stroke-width="2"/><line x1="20" y1="29" x2="14" y2="29" stroke="#0ea5e9" stroke-width="2"/><line x1="44" y1="29" x2="50" y2="29" stroke="#0ea5e9" stroke-width="2"/>`;
-      } else if (c.head === "glasses") {
-        headGear = `<circle cx="26" cy="29" r="5" fill="none" stroke="#1e293b" stroke-width="2"/><circle cx="38" cy="29" r="5" fill="none" stroke="#1e293b" stroke-width="2"/><line x1="31" y1="29" x2="33" y2="29" stroke="#1e293b" stroke-width="2"/>`;
-      } else if (c.head === "mask") {
-        headGear = `<path d="M21 34 Q32 37 43 34 L42 42 Q32 45 22 42 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>`;
+    function getAccSVG(accId) {
+      if (accId === "cap") {
+        return `<path d="M22 25 C22 10, 68 10, 68 25 Z" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/><rect x="20" y="23" width="52" height="5" rx="2.5" fill="#7c3aed"/><text x="45" y="20" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">CQ</text>`;
       }
+      if (accId === "goggles") {
+        return `<rect x="24" y="29" width="42" height="14" rx="7" fill="rgba(56,189,248,0.5)" stroke="#7c3aed" stroke-width="3"/><line x1="30" y1="33" x2="34" y2="39" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-linecap="round"/>`;
+      }
+      if (accId === "glasses") {
+        return `<circle cx="35" cy="36" r="8" fill="rgba(255,255,255,0.2)" stroke="#0f172a" stroke-width="3"/><circle cx="55" cy="36" r="8" fill="rgba(255,255,255,0.2)" stroke="#0f172a" stroke-width="3"/><line x1="43" y1="36" x2="47" y2="36" stroke="#0f172a" stroke-width="3"/>`;
+      }
+      if (accId === "headphone") {
+        return `<path d="M20 35 C20 12, 70 12, 70 35" fill="none" stroke="#f97316" stroke-width="4.5"/><rect x="14" y="28" width="9" height="16" rx="4" fill="#fde047" stroke="#ea580c" stroke-width="2"/><rect x="67" y="28" width="9" height="16" rx="4" fill="#fde047" stroke="#ea580c" stroke-width="2"/>`;
+      }
+      if (accId === "beanie") {
+        return `<path d="M22 28 C22 8, 68 8, 68 28 Z" fill="#06b6d4" stroke="#0e7490" stroke-width="2"/><circle cx="45" cy="8" r="5" fill="#f8fafc"/><rect x="20" y="24" width="50" height="7" rx="3.5" fill="#0891b2"/>`;
+      }
+      if (accId === "crown") {
+        return `<path d="M28 24 L31 11 L40 19 L45 8 L50 19 L59 11 L62 24 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>`;
+      }
+      if (accId === "flask_hat") {
+        return `<path d="M41 8 L49 8 L49 14 L56 26 L34 26 L41 14 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/><path d="M36 21 L54 21 L55 25 L35 25 Z" fill="#34d399"/><circle class="bub-1" cx="44" cy="14" r="2" fill="#6ee7b7"/><circle class="bub-2" cx="47" cy="9" r="1.5" fill="#a7f3d0"/>`;
+      }
+      if (accId === "mask") {
+        return `<path d="M26 42 Q45 47 64 42 L62 54 Q45 59 28 54 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>`;
+      }
+      return "";
+    }
 
-      let itemSVG = "";
-      if (c.item === "flask") {
-        itemSVG = `<path d="M51 39 L53 39 L53 44 L59 54 L45 54 L51 44 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/><path d="M47 50 L57 50 L58 53.5 L46 53.5 Z" fill="#34d399"/>`;
-      } else if (c.item === "tube") {
-        itemSVG = `<rect x="50" y="38" width="6" height="17" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/><rect x="51" y="46" width="4" height="8" rx="2" fill="#38bdf8"/>`;
-      } else if (c.item === "atom") {
-        itemSVG = `<circle cx="52" cy="46" r="2.2" fill="#a855f7"/><ellipse cx="52" cy="46" rx="8" ry="3.2" fill="none" stroke="#c084fc" stroke-width="1.2"/><ellipse cx="52" cy="46" rx="8" ry="3.2" transform="rotate(60 52 46)" fill="none" stroke="#c084fc" stroke-width="1.2"/>`;
-      } else if (c.item === "dna") {
-        itemSVG = `<path d="M48 38 C56 42, 48 48, 56 54" fill="none" stroke="#f472b6" stroke-width="2"/><path d="M56 38 C48 42, 56 48, 48 54" fill="none" stroke="#38bdf8" stroke-width="2"/>`;
+    function renderCharacterSVG(cfg, size = 140, fullBody = true) {
+      const c = cfg || avatarCfg;
+      const ch = CHAR_LIST.find(x => x.id === c.charId) || CHAR_LIST[0];
+      const acc = getAccSVG(c.accId);
+
+      if (!fullBody) {
+        return `
+          <svg viewBox="10 0 70 65" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="10" fill="${ch.ear}"/>
+            <circle cx="66" cy="24" r="10" fill="${ch.ear}"/>
+            <circle cx="45" cy="37" r="23" fill="${ch.head}"/>
+            <g class="blink">
+              <circle cx="36" cy="36" r="5" fill="#fff"/><circle cx="36" cy="36" r="2.6" fill="#0f172a"/>
+              <circle cx="54" cy="36" r="5" fill="#fff"/><circle cx="54" cy="36" r="2.6" fill="#0f172a"/>
+            </g>
+            <ellipse cx="45" cy="45" rx="7" ry="5" fill="${ch.snout}"/>
+            <path d="M40 52 Q45 56 50 52" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+            ${acc}
+          </svg>`;
       }
 
       return `
-        <svg viewBox="0 0 64 64" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
-          <!-- Body / Lab Coat -->
-          <path d="M14 60 C14 45, 22 42, 32 42 C42 42, 50 45, 50 60 Z" fill="${oc.main}" stroke="#334155" stroke-width="1.5"/>
-          <path d="M26 42 L32 51 L38 42" fill="${oc.collar}"/>
-          <rect x="20" y="51" width="6" height="6" rx="1" fill="${oc.pocket}"/>
+        <svg viewBox="0 0 90 96" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+          <!-- Legs -->
+          <path d="M36 72 L30 88" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
+          <path d="M54 72 L60 88" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
+          <!-- Shoes -->
+          <ellipse cx="26" cy="89" rx="8" ry="4.5" fill="#1e3a8a"/>
+          <ellipse cx="64" cy="89" rx="8" ry="4.5" fill="#1e3a8a"/>
+          <!-- Torso -->
+          <rect x="28" y="54" width="34" height="24" rx="10" fill="${ch.body}"/>
+          <!-- Waving Hands (white gloves style Kahoot) -->
+          <g class="hand-l">
+            <path d="M29 58 L14 62" stroke="${ch.body}" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="11" cy="64" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          </g>
+          <g class="hand-r">
+            <path d="M61 58 L76 62" stroke="${ch.body}" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="79" cy="64" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          </g>
+          <!-- Ears -->
+          <circle cx="24" cy="24" r="10" fill="${ch.ear}"/>
+          <circle cx="66" cy="24" r="10" fill="${ch.ear}"/>
           <!-- Head -->
-          <circle cx="32" cy="29" r="14" fill="${c.skin}" stroke="#334155" stroke-width="1.5"/>
-          <!-- Hair -->
-          <path d="M18 26 C18 14, 46 14, 46 26 C42 20, 22 20, 18 26 Z" fill="#1e293b"/>
+          <circle cx="45" cy="37" r="23" fill="${ch.head}"/>
           <!-- Eyes -->
-          <circle cx="26.5" cy="29" r="1.8" fill="#0f172a"/>
-          <circle cx="37.5" cy="29" r="1.8" fill="#0f172a"/>
-          <!-- Smile -->
-          <path d="M28 36 Q32 39 36 36" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
-          ${headGear}
-          ${itemSVG}
-        </svg>
-      `;
+          <g class="blink">
+            <circle cx="36" cy="36" r="5.5" fill="#ffffff"/>
+            <circle cx="36" cy="36" r="3" fill="#0f172a"/>
+            <circle cx="37" cy="34.8" r="1.2" fill="#fff"/>
+            <circle cx="54" cy="36" r="5.5" fill="#ffffff"/>
+            <circle cx="54" cy="36" r="3" fill="#0f172a"/>
+            <circle cx="55" cy="34.8" r="1.2" fill="#fff"/>
+          </g>
+          <!-- Snout & Smile -->
+          <ellipse cx="45" cy="45" rx="7" ry="5" fill="${ch.snout}"/>
+          <path d="M39 51.5 Q45 57.5 51 51.5 Z" fill="#ef4444"/>
+          <path d="M38 51 Q45 55.5 52 51" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+          ${acc}
+        </svg>`;
     }
 
-    function updatePreview() {
-      document.getElementById("avatar-preview-box").innerHTML = renderAvatarSVG(avatarCfg, 68);
+    function updatePlayerAvatars(pop = false) {
+      const waitEl = document.getElementById("player-waiting-avatar");
+      const custEl = document.getElementById("custom-preview");
+      const badgeEl = document.getElementById("player-avatar-badge");
+
+      waitEl.innerHTML = renderCharacterSVG(avatarCfg, 190, true);
+      custEl.innerHTML = renderCharacterSVG(avatarCfg, 165, true);
+      badgeEl.innerHTML = renderCharacterSVG(avatarCfg, 40, false);
+
+      if (pop) {
+        custEl.classList.remove("char-pop");
+        void custEl.offsetWidth;
+        custEl.classList.add("char-pop");
+      }
     }
 
-    function bindPicker(id, key) {
-      const container = document.getElementById(id);
-      container.querySelectorAll(".opt-pill").forEach(btn => {
+    function buildCustomizerGrids() {
+      const gChar = document.getElementById("grid-char");
+      gChar.innerHTML = CHAR_LIST.map(ch => `
+        <button type="button" data-char="${ch.id}" class="grid-card ${avatarCfg.charId === ch.id ? "selected" : ""} bg-slate-100 border-2 border-slate-200 rounded-2xl p-2 flex flex-col items-center cursor-pointer">
+          ${renderCharacterSVG({ charId: ch.id, accId: "none" }, 62, false)}
+          <span class="text-[11px] font-extrabold text-slate-700 mt-1">${ch.name}</span>
+        </button>
+      `).join("");
+
+      gChar.querySelectorAll("button").forEach(btn => {
         btn.addEventListener("click", () => {
-          container.querySelectorAll(".opt-pill").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          avatarCfg[key] = btn.dataset.val;
-          updatePreview();
+          avatarCfg.charId = btn.dataset.char;
+          gChar.querySelectorAll(".grid-card").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          updatePlayerAvatars(true);
+        });
+      });
+
+      const gAcc = document.getElementById("grid-acc");
+      gAcc.innerHTML = ACC_LIST.map(ac => `
+        <button type="button" data-acc="${ac.id}" class="grid-card ${avatarCfg.accId === ac.id ? "selected" : ""} bg-slate-100 border-2 border-slate-200 rounded-2xl p-2 flex flex-col items-center cursor-pointer">
+          <svg viewBox="10 0 70 60" width="62" height="54">
+            <circle cx="45" cy="36" r="19" fill="#e2e8f0"/>
+            ${getAccSVG(ac.id)}
+          </svg>
+          <span class="text-[11px] font-extrabold text-slate-700 mt-1">${ac.name}</span>
+        </button>
+      `).join("");
+
+      gAcc.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          avatarCfg.accId = btn.dataset.acc;
+          gAcc.querySelectorAll(".grid-card").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          updatePlayerAvatars(true);
         });
       });
     }
 
-    bindPicker("pick-skin", "skin");
-    bindPicker("pick-outfit", "outfit");
-    bindPicker("pick-head", "head");
-    bindPicker("pick-item", "item");
-    updatePreview();
+    // Tabs Customizer
+    document.getElementById("tab-char").addEventListener("click", () => {
+      document.getElementById("grid-char").classList.remove("hidden");
+      document.getElementById("grid-acc").classList.add("hidden");
+      document.getElementById("tab-char").className = "py-2.5 rounded-xl font-extrabold text-sm bg-white shadow text-slate-900 border border-slate-200 cursor-pointer";
+      document.getElementById("tab-acc").className = "py-2.5 rounded-xl font-extrabold text-sm text-slate-500 hover:bg-slate-200/60 cursor-pointer";
+    });
+    document.getElementById("tab-acc").addEventListener("click", () => {
+      document.getElementById("grid-acc").classList.remove("hidden");
+      document.getElementById("grid-char").classList.add("hidden");
+      document.getElementById("tab-acc").className = "py-2.5 rounded-xl font-extrabold text-sm bg-white shadow text-slate-900 border border-slate-200 cursor-pointer";
+      document.getElementById("tab-char").className = "py-2.5 rounded-xl font-extrabold text-sm text-slate-500 hover:bg-slate-200/60 cursor-pointer";
+    });
+
+    document.getElementById("btn-open-customizer").addEventListener("click", () => {
+      buildCustomizerGrids();
+      updatePlayerAvatars(false);
+      document.getElementById("player-customizer").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-close-customizer").addEventListener("click", async () => {
+      document.getElementById("player-customizer").classList.add("hidden");
+      updatePlayerAvatars(true);
+      if (roomPin && playerId) {
+        await db.collection("rooms").doc(roomPin).collection("players").doc(playerId).update({
+          avatarCfg: Object.assign({}, avatarCfg)
+        });
+      }
+    });
+
+    // Tombol Bereaksi (Emoji melayang)
+    const REACTIONS = ["🧪", "🔥", "🎉", "💡", "👏", "🤩"];
+    document.getElementById("btn-react").addEventListener("click", () => {
+      const emoji = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
+      const el = document.createElement("div");
+      el.className = "reaction-pop";
+      el.textContent = emoji;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1350);
+    });
 
     const params = new URLSearchParams(window.location.search);
     if (params.get("pin")) {
@@ -411,8 +589,8 @@
           const list = document.getElementById("lobby-players-list");
           list.innerHTML = currentPlayers.length
             ? currentPlayers.map(p => `
-              <div class="px-4 py-2 rounded-2xl bg-slate-800 border border-slate-700 font-bold text-indigo-200 flex items-center gap-2 avatar-float">
-                ${renderAvatarSVG(p.avatarCfg, 40)}
+              <div class="px-4 py-2 rounded-2xl bg-slate-800 border border-slate-700 font-bold text-violet-200 flex items-center gap-2 char-idle">
+                ${renderCharacterSVG(p.avatarCfg, 48, true)}
                 <span>${p.name}</span>
               </div>
             `).join("")
@@ -524,12 +702,12 @@
       document.getElementById("podium-stage").innerHTML = `
         <div class="podium-animate-2 flex flex-col items-center w-1/3">
           ${p2 ? `
-            <div class="mb-1">${renderAvatarSVG(p2.avatarCfg, 72)}</div>
+            <div class="mb-1">${renderCharacterSVG(p2.avatarCfg, 92, true)}</div>
             <div class="font-extrabold text-lg truncate max-w-full">${p2.name}</div>
             <div class="text-sm font-bold text-slate-300 mb-2">${p2.score || 0} poin</div>
           ` : `<div class="text-slate-600 mb-4">-</div>`}
           <div class="w-full h-44 rounded-t-3xl bg-gradient-to-b from-slate-300 to-slate-500 text-slate-950 flex flex-col items-center justify-center shadow-2xl">
-            <span class="text-5xl font-extrabold">2</span>
+            <span class="text-5xl font-black">2</span>
             <span class="text-xs font-bold uppercase tracking-wider mt-1">Silver</span>
           </div>
         </div>
@@ -538,25 +716,25 @@
           ${p1 ? `
             <div class="winner-float flex flex-col items-center mb-1">
               <span class="text-3xl -mb-2">👑</span>
-              ${renderAvatarSVG(p1.avatarCfg, 88)}
+              ${renderCharacterSVG(p1.avatarCfg, 112, true)}
             </div>
-            <div class="font-extrabold text-2xl text-amber-300 truncate max-w-full">${p1.name}</div>
+            <div class="font-black text-2xl text-amber-300 truncate max-w-full">${p1.name}</div>
             <div class="text-base font-bold text-amber-200 mb-2">${p1.score || 0} poin</div>
           ` : `<div class="text-slate-600 mb-4">-</div>`}
           <div class="w-full h-64 rounded-t-3xl bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-600 text-slate-950 flex flex-col items-center justify-center shadow-2xl ring-4 ring-amber-200/60">
-            <span class="text-6xl font-extrabold">1</span>
+            <span class="text-6xl font-black">1</span>
             <span class="text-xs font-bold uppercase tracking-wider mt-1">Champion</span>
           </div>
         </div>
 
         <div class="podium-animate-3 flex flex-col items-center w-1/3">
           ${p3 ? `
-            <div class="mb-1">${renderAvatarSVG(p3.avatarCfg, 68)}</div>
+            <div class="mb-1">${renderCharacterSVG(p3.avatarCfg, 84, true)}</div>
             <div class="font-extrabold text-lg truncate max-w-full">${p3.name}</div>
             <div class="text-sm font-bold text-amber-300/80 mb-2">${p3.score || 0} poin</div>
           ` : `<div class="text-slate-600 mb-4">-</div>`}
           <div class="w-full h-32 rounded-t-3xl bg-gradient-to-b from-orange-400 to-amber-800 text-slate-950 flex flex-col items-center justify-center shadow-2xl">
-            <span class="text-4xl font-extrabold">3</span>
+            <span class="text-4xl font-black">3</span>
             <span class="text-xs font-bold uppercase tracking-wider mt-1">Bronze</span>
           </div>
         </div>
@@ -569,7 +747,7 @@
           <div class="flex items-center justify-between px-4 py-2 rounded-2xl bg-slate-800/80">
             <div class="flex items-center gap-3">
               <span class="font-extrabold text-slate-400 w-7">#${i + 4}</span>
-              ${renderAvatarSVG(p.avatarCfg, 36)}
+              ${renderCharacterSVG(p.avatarCfg, 40, false)}
               <span class="font-bold">${p.name}</span>
             </div>
             <span class="font-extrabold text-amber-400">${p.score || 0} poin</span>
@@ -587,11 +765,11 @@
       document.getElementById("host-leaderboard-list").innerHTML = sorted.map((p, i) => `
         <div class="flex items-center justify-between px-5 py-2.5 rounded-2xl ${i === 0 ? "bg-amber-500/20 border border-amber-400" : "bg-slate-800"}">
           <div class="flex items-center gap-3">
-            <span class="font-extrabold text-xl w-8">#${i + 1}</span>
-            ${renderAvatarSVG(p.avatarCfg, 40)}
+            <span class="font-black text-xl w-8">#${i + 1}</span>
+            ${renderCharacterSVG(p.avatarCfg, 44, false)}
             <span class="font-bold text-lg">${p.name}</span>
           </div>
-          <span class="font-extrabold text-amber-400">${p.score || 0}</span>
+          <span class="font-black text-amber-400">${p.score || 0}</span>
         </div>
       `).join("");
     }
@@ -622,13 +800,13 @@
         });
 
         document.getElementById("player-name-badge").textContent = playerName;
-        document.getElementById("player-avatar-badge").innerHTML = renderAvatarSVG(avatarCfg, 36);
-        document.getElementById("player-waiting-avatar").innerHTML = renderAvatarSVG(avatarCfg, 100);
+        document.getElementById("player-waiting-name").textContent = playerName;
+        updatePlayerAvatars(false);
         showView("view-player");
 
         db.collection("rooms").doc(roomPin).collection("players").doc(playerId).onSnapshot((ps) => {
           if (ps.exists) {
-            document.getElementById("player-score-badge").textContent = (ps.data().score || 0) + " poin";
+            document.getElementById("player-score-badge").textContent = ps.data().score || 0;
           }
         });
 
@@ -641,6 +819,7 @@
             questionStartTime = Date.now();
             const q = QUESTIONS[currentQIndex];
             q.opts.forEach((opt, i) => document.getElementById("p-opt-" + i).textContent = opt);
+            document.getElementById("player-customizer").classList.add("hidden");
             document.getElementById("player-waiting").classList.add("hidden");
             document.getElementById("player-feedback").classList.add("hidden");
             document.getElementById("player-options").classList.remove("hidden");
@@ -680,7 +859,7 @@
       document.getElementById("player-options").classList.add("hidden");
       const fb = document.getElementById("player-feedback");
       fb.classList.remove("hidden");
-      fb.className = "flex-1 flex flex-col items-center justify-center text-center rounded-3xl p-8 " + (isCorrect ? "bg-emerald-600" : "bg-rose-600");
+      fb.className = "flex-1 flex flex-col items-center justify-center text-center m-4 mb-24 rounded-3xl p-8 " + (isCorrect ? "bg-emerald-600" : "bg-rose-600");
       document.getElementById("pf-icon").textContent = isCorrect ? "✅" : "❌";
       document.getElementById("pf-title").textContent = isCorrect ? "Benar!" : "Kurang Tepat";
       document.getElementById("pf-sub").textContent = isCorrect ? `+${points} poin` : "Tetap semangat di soal berikutnya!";
