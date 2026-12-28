@@ -7,6 +7,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Firebase Compat SDK (tidak butuh type="module", lebih stabil di semua browser) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -28,7 +31,7 @@
       <p class="text-slate-400 mb-8">Kimia Kolagen & Analisa AOAC 990.26 (UV-Vis 558 nm)</p>
 
       <div class="space-y-4">
-        <button onclick="startAsHost()" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-lg shadow-lg shadow-indigo-600/30 transition">
+        <button id="btn-start-host" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-lg shadow-lg shadow-indigo-600/30 transition cursor-pointer">
           🖥️ Mulai sebagai Host (Layar Presentasi)
         </button>
 
@@ -41,7 +44,7 @@
           class="w-full text-center text-2xl tracking-widest font-bold py-3.5 rounded-2xl bg-slate-950 border border-slate-700 focus:border-indigo-500 outline-none uppercase" />
         <input id="input-name" type="text" maxlength="18" placeholder="Nama Panggilanmu"
           class="w-full text-center text-lg font-semibold py-3.5 rounded-2xl bg-slate-950 border border-slate-700 focus:border-indigo-500 outline-none" />
-        <button onclick="joinAsPlayer()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-bold text-lg shadow-lg shadow-emerald-600/30 transition">
+        <button id="btn-join-player" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-bold text-lg shadow-lg shadow-emerald-600/30 transition cursor-pointer">
           🚀 Gabung Kuis
         </button>
       </div>
@@ -64,7 +67,7 @@
             <div class="text-3xl font-extrabold text-emerald-400" id="lobby-player-count">0</div>
             <div class="text-xs text-slate-400 uppercase font-bold">Peserta Masuk</div>
           </div>
-          <button onclick="hostStartQuestion(0)" class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-lg shadow-lg transition">
+          <button id="btn-lobby-start" class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-lg shadow-lg transition cursor-pointer">
             Mulai Kuis ▶
           </button>
         </div>
@@ -99,10 +102,10 @@
     </div>
 
     <div class="flex justify-end gap-3 mt-auto">
-      <button id="btn-host-reveal" onclick="hostRevealAnswer()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition">
+      <button id="btn-host-reveal" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition cursor-pointer">
         Tampilkan Jawaban
       </button>
-      <button id="btn-host-next" onclick="hostNextStep()" class="hidden px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-extrabold transition">
+      <button id="btn-host-next" class="hidden px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-extrabold transition cursor-pointer">
         Lanjut ➡
       </button>
     </div>
@@ -122,16 +125,16 @@
     </div>
 
     <div id="player-options" class="hidden flex-1 grid grid-cols-1 gap-4 my-2">
-      <button onclick="submitAnswer(0)" class="btn-opt rounded-3xl bg-rose-600 hover:bg-rose-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
+      <button data-choice="0" class="player-opt-btn btn-opt rounded-3xl bg-rose-600 hover:bg-rose-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
         <span class="bg-black/20 px-4 py-2 rounded-xl">▲</span> <span id="p-opt-0" class="text-left text-lg">A</span>
       </button>
-      <button onclick="submitAnswer(1)" class="btn-opt rounded-3xl bg-blue-600 hover:bg-blue-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
+      <button data-choice="1" class="player-opt-btn btn-opt rounded-3xl bg-blue-600 hover:bg-blue-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
         <span class="bg-black/20 px-4 py-2 rounded-xl">◆</span> <span id="p-opt-1" class="text-left text-lg">B</span>
       </button>
-      <button onclick="submitAnswer(2)" class="btn-opt rounded-3xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
+      <button data-choice="2" class="player-opt-btn btn-opt rounded-3xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
         <span class="bg-black/15 px-4 py-2 rounded-xl">●</span> <span id="p-opt-2" class="text-left text-lg">C</span>
       </button>
-      <button onclick="submitAnswer(3)" class="btn-opt rounded-3xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
+      <button data-choice="3" class="player-opt-btn btn-opt rounded-3xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-2xl p-6 shadow-lg flex items-center gap-4">
         <span class="bg-black/20 px-4 py-2 rounded-xl">■</span> <span id="p-opt-3" class="text-left text-lg">D</span>
       </button>
     </div>
@@ -143,14 +146,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE SDK -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
-      collection, increment
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+  <script>
     const firebaseConfig = {
       apiKey: "AIzaSyADKu3brzo9wK6fb4esyvJvAGgwZf5U6Pw",
       authDomain: "collagen-quizz.firebaseapp.com",
@@ -160,8 +156,284 @@
       appId: "1:156830199112:web:86f8f1fa7886c44ea0577d"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
 
     const QUESTIONS = [
-      { q: "Pada panjang gelombang berapakah pengukuran spektrofotometri UV-Vis untuk hidroksiprolin (AOAC 990.2
+      { q: "Pada panjang gelombang berapakah pengukuran spektrofotometri UV-Vis untuk hidroksiprolin (AOAC 990.26) dilakukan?", opts: ["450 nm", "520 nm", "558 nm", "620 nm"], a: 2 },
+      { q: "Asam amino khas apa yang menjadi penanda utama (biomarker) untuk menghitung kadar kolagen pada metode AOAC 990.26?", opts: ["Triptofan", "Hidroksiprolin", "Sistein", "Metionin"], a: 1 },
+      { q: "Berapa konsentrasi asam sulfat (H2SO4) yang digunakan untuk menghidrolisis sampel kolagen pada metode AOAC 990.26?", opts: ["1,0 M", "2,0 M", "3,5 M", "6,0 M"], a: 2 },
+      { q: "Pada suhu dan durasi berapakah proses hidrolisis sampel kolagen umumnya dijalankan dalam oven?", opts: ["105 °C selama 16 jam", "60 °C selama 2 jam", "121 °C selama 30 menit", "80 °C selama 8 jam"], a: 0 },
+      { q: "Rentang pH buffer yang ideal setelah penetralan filtrat hidrolisis sebelum reaksi warna adalah...", opts: ["2,0 – 3,0", "4,0 – 5,0", "6,0 – 6,8", "8,5 – 9,5"], a: 2 },
+      { q: "Komponen matriks apa yang sering mengganggu (interferensi) reaksi oksidasi pada minuman serbuk kolagen?", opts: ["Gula, pewarna, dan vitamin C", "Air murni", "Gas nitrogen", "Natrium klorida murni"], a: 0 },
+      { q: "Parameter validasi apa yang dilakukan dengan menambahkan standar murni ke dalam sampel (misal Noera/Sidomuncul)?", opts: ["Titik leleh", "Spike recovery", "Viskositas", "Massa jenis"], a: 1 },
+      { q: "Apa kepanjangan dari CTP pada jenis kolagen ikan bermolekul kecil?", opts: ["Collagen Total Protein", "Collagen Tripeptide", "Certified Test Peptide", "Cold Thermal Protein"], a: 1 },
+      { q: "Berapa nilai koefisien determinasi (R²) minimum yang umumnya diharapkan pada uji linearitas kurva kalibrasi UV-Vis?", opts: ["≥ 0,85", "≥ 0,90", "≥ 0,95", "≥ 0,995"], a: 3 },
+      { q: "Berapa kali pengenceran alikuot 10 mL yang ditepatkan ke dalam labu ukur 100 mL?", opts: ["2 kali", "5 kali", "10 kali", "20 kali"], a: 2 }
+    ];
+
+    const OPT_COLORS = ["bg-rose-600", "bg-blue-600", "bg-amber-500 text-slate-950", "bg-emerald-600"];
+    const OPT_SHAPES = ["▲", "◆", "●", "■"];
+
+    let roomPin = null;
+    let playerId = null;
+    let playerName = null;
+    let currentQIndex = 0;
+    let timerInterval = null;
+    let timeLeft = 20;
+    let questionStartTime = 0;
+    let hasAnsweredCurrent = false;
+    let showingLeaderboard = false;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("pin")) {
+      document.getElementById("input-pin").value = params.get("pin").toUpperCase();
+    }
+
+    function showView(id) {
+      ["view-home", "view-host-lobby", "view-host-game", "view-player"].forEach(v => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+    }
+
+    function showError(msg) {
+      const err = document.getElementById("home-error");
+      err.textContent = msg;
+      err.classList.remove("hidden");
+    }
+
+    async function startAsHost() {
+      try {
+        roomPin = Math.floor(100000 + Math.random() * 900000).toString();
+        await db.collection("rooms").doc(roomPin).set({
+          status: "lobby",
+          qIndex: 0,
+          qStart: Date.now()
+        });
+
+        document.getElementById("host-pin-display").textContent = roomPin;
+        const joinUrl = window.location.origin + window.location.pathname + "?pin=" + roomPin;
+        document.getElementById("host-url-display").textContent = joinUrl;
+
+        const qrBox = document.getElementById("qrcode-box");
+        qrBox.innerHTML = "";
+        new QRCode(qrBox, { text: joinUrl, width: 150, height: 150 });
+
+        showView("view-host-lobby");
+
+        db.collection("rooms").doc(roomPin).collection("players").onSnapshot((snap) => {
+          const players = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          document.getElementById("lobby-player-count").textContent = players.length;
+          const list = document.getElementById("lobby-players-list");
+          list.innerHTML = players.length
+            ? players.map(p => `<span class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 font-bold text-indigo-200">${p.name}</span>`).join("")
+            : `<p class="text-slate-500">Menunggu peserta bergabung...</p>`;
+          updateLeaderboard(players);
+        });
+      } catch (e) {
+        showError("Gagal terhubung ke Firebase: " + e.message);
+      }
+    }
+
+    async function hostStartQuestion(idx) {
+      currentQIndex = idx;
+      showingLeaderboard = false;
+      const q = QUESTIONS[idx];
+      document.getElementById("host-q-progress").textContent = `Soal ${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("host-q-text").textContent = q.q;
+      document.getElementById("host-q-panel").classList.remove("hidden");
+      document.getElementById("host-options-grid").classList.remove("hidden");
+      document.getElementById("host-leaderboard-panel").classList.add("hidden");
+      document.getElementById("btn-host-reveal").classList.remove("hidden");
+      document.getElementById("btn-host-next").classList.add("hidden");
+
+      const grid = document.getElementById("host-options-grid");
+      grid.innerHTML = q.opts.map((opt, i) => `
+        <div id="h-opt-${i}" class="rounded-2xl ${OPT_COLORS[i]} p-6 font-bold text-xl flex items-center gap-4 shadow-lg">
+          <span class="bg-black/20 px-3 py-1 rounded-lg">${OPT_SHAPES[i]}</span>
+          <span>${opt}</span>
+          <span id="h-cnt-${i}" class="ml-auto text-sm bg-black/25 px-3 py-1 rounded-full hidden">0</span>
+        </div>
+      `).join("");
+
+      showView("view-host-game");
+      await db.collection("rooms").doc(roomPin).update({
+        status: "question",
+        qIndex: idx,
+        qStart: Date.now()
+      });
+
+      db.collection("rooms").doc(roomPin).collection("answers_q" + idx).onSnapshot((snap) => {
+        document.getElementById("host-answer-count").textContent = `${snap.size} Menjawab`;
+        const counts = [0, 0, 0, 0];
+        snap.docs.forEach(d => counts[d.data().choice]++);
+        counts.forEach((c, i) => {
+          const el = document.getElementById("h-cnt-" + i);
+          if (el) el.textContent = c;
+        });
+      });
+
+      clearInterval(timerInterval);
+      timeLeft = 20;
+      document.getElementById("host-timer").textContent = timeLeft;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("host-timer").textContent = Math.max(0, timeLeft);
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          hostRevealAnswer();
+        }
+      }, 1000);
+    }
+
+    async function hostRevealAnswer() {
+      clearInterval(timerInterval);
+      const q = QUESTIONS[currentQIndex];
+      await db.collection("rooms").doc(roomPin).update({ status: "reveal" });
+
+      q.opts.forEach((_, i) => {
+        const el = document.getElementById("h-opt-" + i);
+        const cnt = document.getElementById("h-cnt-" + i);
+        if (cnt) cnt.classList.remove("hidden");
+        if (i !== q.a && el) el.classList.add("opacity-30");
+        if (i === q.a && el) el.classList.add("ring-4", "ring-white");
+      });
+
+      document.getElementById("btn-host-reveal").classList.add("hidden");
+      document.getElementById("btn-host-next").classList.remove("hidden");
+      document.getElementById("btn-host-next").textContent = "Lihat Peringkat 🏆";
+    }
+
+    async function hostNextStep() {
+      if (!showingLeaderboard) {
+        showingLeaderboard = true;
+        document.getElementById("host-q-panel").classList.add("hidden");
+        document.getElementById("host-options-grid").classList.add("hidden");
+        document.getElementById("host-leaderboard-panel").classList.remove("hidden");
+        await db.collection("rooms").doc(roomPin).update({ status: "leaderboard" });
+
+        if (currentQIndex + 1 >= QUESTIONS.length) {
+          confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+          document.getElementById("btn-host-next").textContent = "Selesai 🎉";
+        } else {
+          document.getElementById("btn-host-next").textContent = "Soal Berikutnya ➡";
+        }
+      } else {
+        if (currentQIndex + 1 < QUESTIONS.length) {
+          hostStartQuestion(currentQIndex + 1);
+        }
+      }
+    }
+
+    function updateLeaderboard(players) {
+      const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 10);
+      const list = document.getElementById("host-leaderboard-list");
+      list.innerHTML = sorted.map((p, i) => `
+        <div class="flex items-center justify-between px-5 py-3 rounded-2xl ${i === 0 ? "bg-amber-500/20 border border-amber-400" : "bg-slate-800"}">
+          <div class="flex items-center gap-4">
+            <span class="font-extrabold text-xl w-8">#${i + 1}</span>
+            <span class="font-bold text-lg">${p.name}</span>
+          </div>
+          <span class="font-extrabold text-amber-400">${p.score || 0}</span>
+        </div>
+      `).join("");
+    }
+
+    async function joinAsPlayer() {
+      const pin = document.getElementById("input-pin").value.trim();
+      const name = document.getElementById("input-name").value.trim();
+      if (pin.length !== 6 || !name) {
+        showError("Masukkan PIN 6 digit dan nama panggilanmu.");
+        return;
+      }
+
+      try {
+        const snap = await db.collection("rooms").doc(pin).get();
+        if (!snap.exists) {
+          showError("Ruangan dengan PIN tersebut tidak ditemukan.");
+          return;
+        }
+
+        roomPin = pin;
+        playerName = name;
+        playerId = "p_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+
+        await db.collection("rooms").doc(roomPin).collection("players").doc(playerId).set({
+          name: playerName,
+          score: 0
+        });
+
+        document.getElementById("player-name-badge").textContent = playerName;
+        showView("view-player");
+
+        db.collection("rooms").doc(roomPin).collection("players").doc(playerId).onSnapshot((ps) => {
+          if (ps.exists) {
+            document.getElementById("player-score-badge").textContent = (ps.data().score || 0) + " poin";
+          }
+        });
+
+        db.collection("rooms").doc(roomPin).onSnapshot((rs) => {
+          const data = rs.data();
+          if (!data) return;
+          currentQIndex = data.qIndex;
+          if (data.status === "question") {
+            hasAnsweredCurrent = false;
+            questionStartTime = Date.now();
+            const q = QUESTIONS[currentQIndex];
+            q.opts.forEach((opt, i) => document.getElementById("p-opt-" + i).textContent = opt);
+            document.getElementById("player-waiting").classList.add("hidden");
+            document.getElementById("player-feedback").classList.add("hidden");
+            document.getElementById("player-options").classList.remove("hidden");
+          } else {
+            if (!hasAnsweredCurrent) {
+              document.getElementById("player-options").classList.add("hidden");
+              document.getElementById("player-waiting").classList.remove("hidden");
+              document.getElementById("player-feedback").classList.add("hidden");
+            }
+          }
+        });
+      } catch (e) {
+        showError("Gagal bergabung: " + e.message);
+      }
+    }
+
+    async function submitAnswer(choice) {
+      if (hasAnsweredCurrent) return;
+      hasAnsweredCurrent = true;
+
+      const elapsed = (Date.now() - questionStartTime) / 1000;
+      const isCorrect = choice === QUESTIONS[currentQIndex].a;
+      const points = isCorrect ? Math.max(500, Math.round(1000 - elapsed * 25)) : 0;
+
+      await db.collection("rooms").doc(roomPin).collection("answers_q" + currentQIndex).doc(playerId).set({
+        choice: choice,
+        isCorrect: isCorrect,
+        points: points
+      });
+
+      if (points > 0) {
+        await db.collection("rooms").doc(roomPin).collection("players").doc(playerId).update({
+          score: firebase.firestore.FieldValue.increment(points)
+        });
+      }
+
+      document.getElementById("player-options").classList.add("hidden");
+      const fb = document.getElementById("player-feedback");
+      fb.classList.remove("hidden");
+      fb.className = "flex-1 flex flex-col items-center justify-center text-center rounded-3xl p-8 " + (isCorrect ? "bg-emerald-600" : "bg-rose-600");
+      document.getElementById("pf-icon").textContent = isCorrect ? "✅" : "❌";
+      document.getElementById("pf-title").textContent = isCorrect ? "Benar!" : "Kurang Tepat";
+      document.getElementById("pf-sub").textContent = isCorrect ? `+${points} poin` : "Tetap semangat di soal berikutnya!";
+    }
+
+    document.getElementById("btn-start-host").addEventListener("click", startAsHost);
+    document.getElementById("btn-join-player").addEventListener("click", joinAsPlayer);
+    document.getElementById("btn-lobby-start").addEventListener("click", () => hostStartQuestion(0));
+    document.getElementById("btn-host-reveal").addEventListener("click", hostRevealAnswer);
+    document.getElementById("btn-host-next").addEventListener("click", hostNextStep);
+    document.querySelectorAll(".player-opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => submitAnswer(Number(btn.dataset.choice)));
+    });
+  </script>
+</body>
+</html>
