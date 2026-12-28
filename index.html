@@ -90,8 +90,9 @@
 </head>
 <body class="bg-slate-950 text-white min-h-screen flex flex-col">
 
-  <!-- File Input tanpa capture="user" agar bisa pilih Kamera ATAU Galeri -->
-  <input id="photo-input" type="file" accept="image/*" class="hidden" />
+  <!-- Dua Input Terpisah: Kamera Depan (Selfie) & Galeri -->
+  <input id="photo-input-camera" type="file" accept="image/*" capture="user" class="hidden" />
+  <input id="photo-input-gallery" type="file" accept="image/*" class="hidden" />
 
   <!-- HOME SCREEN -->
   <div id="view-home" class="flex-1 flex flex-col items-center justify-center p-4 md:p-6 text-center">
@@ -240,9 +241,14 @@
       <p class="text-lg font-bold text-violet-100/90 max-w-xs leading-snug">
         Anda sudah masuk! Sudah lihat nama panggilan Anda di layar?
       </p>
-      <button id="btn-quick-photo" class="mt-4 px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-bold flex items-center gap-2 cursor-pointer transition">
-        <span>📸</span> Pakai Foto Wajah Sendiri
-      </button>
+      <div class="mt-4 flex gap-2">
+        <button id="btn-quick-selfie" class="px-4 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-500 text-sm font-bold flex items-center gap-1.5 cursor-pointer transition shadow-lg">
+          <span>🤳</span> Selfie
+        </button>
+        <button id="btn-quick-gallery" class="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-bold flex items-center gap-1.5 cursor-pointer transition">
+          <span>🖼️</span> Galeri
+        </button>
+      </div>
     </div>
 
     <!-- CUSTOMIZER MODAL -->
@@ -538,8 +544,7 @@
       saveSession();
     }
 
-    const photoInput = document.getElementById("photo-input");
-    photoInput.addEventListener("change", (e) => {
+    function handlePhotoSelect(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -562,7 +567,15 @@
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
-    });
+    }
+
+    const photoCamera = document.getElementById("photo-input-camera");
+    const photoGallery = document.getElementById("photo-input-gallery");
+    photoCamera.addEventListener("change", handlePhotoSelect);
+    photoGallery.addEventListener("change", handlePhotoSelect);
+
+    document.getElementById("btn-quick-selfie").addEventListener("click", () => photoCamera.click());
+    document.getElementById("btn-quick-gallery").addEventListener("click", () => photoGallery.click());
 
     document.getElementById("photo-zoom").addEventListener("input", (e) => {
       photoZoom = parseFloat(e.target.value);
@@ -572,7 +585,6 @@
       photoRotation = (photoRotation + 90) % 360;
       renderProcessedPhoto();
     });
-    document.getElementById("btn-quick-photo").addEventListener("click", () => photoInput.click());
 
     function updatePlayerAvatars(pop = false) {
       const waitEl = document.getElementById("player-waiting-avatar");
@@ -591,10 +603,14 @@
 
     function buildCustomizerGrids() {
       const gChar = document.getElementById("grid-char");
-      const photoCardHTML = `
-        <button type="button" id="btn-upload-photo-card" class="grid-card ${avatarCfg.photo ? "selected" : ""} bg-violet-50 border-2 border-dashed border-violet-400 rounded-2xl p-2 flex flex-col items-center justify-center cursor-pointer">
-          ${avatarCfg.photo ? renderCharacterSVG({ photo: avatarCfg.photo, accId: "none" }, 56, false) : `<div class="text-3xl my-1.5">📸</div>`}
-          <span class="text-[11px] font-extrabold text-violet-700 mt-1">Foto Saya</span>
+      const photoCardsHTML = `
+        <button type="button" id="btn-upload-selfie-card" class="grid-card ${avatarCfg.photo ? "selected" : ""} bg-violet-50 border-2 border-dashed border-violet-400 rounded-2xl p-2 flex flex-col items-center justify-center cursor-pointer">
+          ${avatarCfg.photo ? renderCharacterSVG({ photo: avatarCfg.photo, accId: "none" }, 56, false) : `<div class="text-3xl my-1.5">🤳</div>`}
+          <span class="text-[11px] font-extrabold text-violet-700 mt-1">Selfie</span>
+        </button>
+        <button type="button" id="btn-upload-gallery-card" class="grid-card bg-sky-50 border-2 border-dashed border-sky-400 rounded-2xl p-2 flex flex-col items-center justify-center cursor-pointer">
+          <div class="text-3xl my-1.5">🖼️</div>
+          <span class="text-[11px] font-extrabold text-sky-700 mt-1">Galeri</span>
         </button>
       `;
       const charCardsHTML = CHAR_LIST.map(ch => `
@@ -603,9 +619,11 @@
           <span class="text-[11px] font-extrabold text-slate-700 mt-1">${ch.name}</span>
         </button>
       `).join("");
-      gChar.innerHTML = photoCardHTML + charCardsHTML;
+      gChar.innerHTML = photoCardsHTML + charCardsHTML;
 
-      document.getElementById("btn-upload-photo-card").addEventListener("click", () => photoInput.click());
+      document.getElementById("btn-upload-selfie-card").addEventListener("click", () => photoCamera.click());
+      document.getElementById("btn-upload-gallery-card").addEventListener("click", () => photoGallery.click());
+
       gChar.querySelectorAll("button[data-char]").forEach(btn => {
         btn.addEventListener("click", () => {
           avatarCfg.photo = null;
@@ -671,7 +689,6 @@
       location.reload();
     });
 
-    // Reaksi Emoji dikirim ke Firestore -> tampil di layar Host juga!
     const REACTIONS = ["🧪", "🔥", "🎉", "💡", "👏", "🤩"];
     document.getElementById("btn-react").addEventListener("click", async () => {
       const emoji = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
@@ -720,7 +737,6 @@
 
         showView("view-host-lobby");
 
-        // Listen reaksi emoji peserta -> tampil di layar Host
         const hostStartTs = Date.now();
         db.collection("rooms").doc(roomPin).collection("reactions").onSnapshot((snap) => {
           snap.docChanges().forEach((change) => {
@@ -1007,7 +1023,6 @@
       document.getElementById("pf-sub").textContent = isCorrect ? `+${points} poin` : "Tetap semangat di soal berikutnya!";
     }
 
-    // Auto-Reconnect jika peserta tidak sengaja refresh browser
     (async function checkSavedSession() {
       try {
         const raw = localStorage.getItem("cq_session");
